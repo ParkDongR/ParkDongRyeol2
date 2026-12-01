@@ -11,4 +11,11 @@
 .page-title{font-weight:700;line-height:1.2}.family-card h2{font-weight:700;line-height:1.2}.breadcrumb{font-size:16px;line-height:1.2;padding:20px 0;margin-bottom:20px}.breadcrumb>span{margin-bottom:5px}.mobile-actions .icon{stroke-width:2.6}
 .home-family .family-card{display:flex;flex-direction:column}.home-family .family-image{order:0}.home-family .family-card h2{order:1;margin:0}.development-image{width:100%;height:auto}
 
+/* Company wordmark remains readable at every header size. */
+.brand{width:170px}.hero #hero-link{position:relative;display:block}
+.hero-brand{display:none;position:absolute;inset:0 auto 0 0;width:43%;padding:6%;background:#29395c;color:#fff;flex-direction:column;justify-content:center}
+.hero[data-slide="0"] .hero-brand{display:flex}.hero-brand strong{font-size:clamp(34px,4.6vw,88px);line-height:1.2;letter-spacing:-.05em;white-space:nowrap}.hero-brand span{font-size:clamp(14px,1.5vw,28px);margin-top:12px}.hero-brand p{font-size:clamp(14px,1.4vw,25px);margin-top:24px;color:#a9ed72}
+@media(max-width:1280px){.brand{width:140px}}
+@media(max-width:480px){.brand{width:125px}.hero-brand{inset:50% 0 0;width:100%;padding:20px 28px}.hero-brand strong{font-size:38px}.hero-brand span{font-size:16px;margin-top:4px}.hero-brand p{font-size:15px;margin-top:8px}}
+
 .pages-notice{border-left:4px solid #1e1eaa;background:#f1f3fa;padding:16px 20px;margin-bottom:30px;line-height:1.7}

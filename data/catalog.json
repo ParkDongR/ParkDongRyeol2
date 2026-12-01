@@ -150,7 +150,7 @@
       "id": 48,
       "categoryId": 1,
       "name": "덕트 커터",
-      "summary": "KSS PVC 배선 덕트 절단용 전용 커터 도구."
+      "summary": "모든 전기 PVC 배선 덕트 절단용 전용 커터 도구."
     },
     {
       "id": 67,
@@ -162,31 +162,31 @@
       "id": 68,
       "categoryId": 1,
       "name": "양면 테이프",
-      "summary": "KSS 배선 덕트용 양면 테이프, 신속한 접착 고정."
+      "summary": "모든 전기 배선 덕트용 양면 테이프, 신속한 접착 고정."
     },
     {
       "id": 69,
       "categoryId": 1,
       "name": "액세서리",
-      "summary": "KSS 배선 덕트 관련 액세서리, 설치와 사용 보조."
+      "summary": "모든 전기 배선 덕트 관련 액세서리, 설치와 사용 보조."
     },
     {
       "id": 136,
       "categoryId": 10,
       "name": "원형 케이블 클립",
-      "summary": "KSS 원형 케이블 클립, 원형 전선 고정용."
+      "summary": "모든 전기 원형 케이블 클립, 원형 전선 고정용."
     },
     {
       "id": 137,
       "categoryId": 10,
       "name": "평형 케이블 클립",
-      "summary": "KSS 평형 케이블 클립, 평형 전선 고정용."
+      "summary": "모든 전기 평형 케이블 클립, 평형 전선 고정용."
     },
     {
       "id": 138,
       "categoryId": 10,
       "name": "기타",
-      "summary": "KSS 기타 케이블 클립 관련 제품."
+      "summary": "모든 전기 기타 케이블 클립 관련 제품."
     },
     {
       "id": 139,
@@ -204,7 +204,7 @@
       "id": 141,
       "categoryId": 11,
       "name": "기타",
-      "summary": "KSS 기타 PCB 부자재 관련 제품."
+      "summary": "모든 전기 기타 PCB 부자재 관련 제품."
     },
     {
       "id": 119,
@@ -282,7 +282,7 @@
       "id": 152,
       "categoryId": 18,
       "name": "실속형 세트",
-      "summary": "KSS 실속형 세트:여러 케이블 관리 제품을 하나의 세트로 통합."
+      "summary": "모든 전기 실속형 세트:여러 케이블 관리 제품을 하나의 세트로 통합."
     },
     {
       "id": 132,
@@ -306,7 +306,7 @@
       "id": 135,
       "categoryId": 19,
       "name": "열풍기",
-      "summary": "KSS 열풍기 도구, 열수축 튜브 전용 열원 장비."
+      "summary": "모든 전기 열풍기 도구, 열수축 튜브 전용 열원 장비."
     },
     {
       "id": 109,
@@ -324,49 +324,49 @@
       "id": 111,
       "categoryId": 2,
       "name": "기타",
-      "summary": "KSS 기타 케이블 마커 관련 제품."
+      "summary": "모든 전기 기타 케이블 마커 관련 제품."
     },
     {
       "id": 153,
       "categoryId": 20,
       "name": "베어 단자",
-      "summary": "KSS 베어 단자, 전선 압착 연결용."
+      "summary": "모든 전기 베어 단자, 전선 압착 연결용."
     },
     {
       "id": 154,
       "categoryId": 20,
       "name": "절연 단자",
-      "summary": "KSS 절연 단자, 절연 슬리브로 압착부 보호."
+      "summary": "모든 전기 절연 단자, 절연 슬리브로 압착부 보호."
     },
     {
       "id": 155,
       "categoryId": 20,
       "name": "케이블 러그",
-      "summary": "KSS 동관 케이블 러그, 전력선 압착 연결용."
+      "summary": "모든 전기 동관 케이블 러그, 전력선 압착 연결용."
     },
     {
       "id": 156,
       "categoryId": 20,
       "name": "고압 단자",
-      "summary": "KSS 고압 단자, 고압 전력선 연결용."
+      "summary": "모든 전기 고압 단자, 고압 전력선 연결용."
     },
     {
       "id": 157,
       "categoryId": 20,
       "name": "수/암 러그",
-      "summary": "KSS 수/암 러그, 신속 플러그인 연결."
+      "summary": "모든 전기 수/암 러그, 신속 플러그인 연결."
     },
     {
       "id": 158,
       "categoryId": 20,
       "name": "코드 엔드 단자",
-      "summary": "KSS 코드 엔드 단자, 제어반 배선의 심선 압착 보호에 사용."
+      "summary": "모든 전기 코드 엔드 단자, 제어반 배선의 심선 압착 보호에 사용."
     },
     {
       "id": 159,
       "categoryId": 20,
       "name": "압착 공구/스트리퍼/케이블 커터",
-      "summary": "KSS 압착 공구, 스트리퍼, 케이블 커터, 단자 가공 풀세트."
+      "summary": "모든 전기 압착 공구, 스트리퍼, 케이블 커터, 단자 가공 풀세트."
     },
     {
       "id": 13,
@@ -474,13 +474,13 @@
       "id": 65,
       "categoryId": 3,
       "name": "기타",
-      "summary": "KSS 기타 케이블 타이 관련 제품."
+      "summary": "모든 전기 기타 케이블 타이 관련 제품."
     },
     {
       "id": 66,
       "categoryId": 3,
       "name": "타이건",
-      "summary": "KSS 타이건 도구, 케이블 타이 장력 조절 및 절단에 편리."
+      "summary": "모든 전기 타이건 도구, 케이블 타이 장력 조절 및 절단에 편리."
     },
     {
       "id": 112,
@@ -492,7 +492,7 @@
       "id": 113,
       "categoryId": 4,
       "name": "스파이럴 밴드 도구",
-      "summary": "KSS 스파이럴 밴드 설치 도구, 권취 작업 편리."
+      "summary": "모든 전기 스파이럴 밴드 설치 도구, 권취 작업 편리."
     },
     {
       "id": 49,
@@ -516,7 +516,7 @@
       "id": 52,
       "categoryId": 5,
       "name": "기타",
-      "summary": "KSS 기타 클램프 관련 제품."
+      "summary": "모든 전기 기타 클램프 관련 제품."
     },
     {
       "id": 115,
@@ -540,7 +540,7 @@
       "id": 118,
       "categoryId": 6,
       "name": "액세서리",
-      "summary": "KSS 케이블 글랜드 관련 액세서리."
+      "summary": "모든 전기 케이블 글랜드 관련 액세서리."
     },
     {
       "id": 124,
@@ -564,7 +564,7 @@
       "id": 127,
       "categoryId": 7,
       "name": "부싱 설치 도구",
-      "summary": "KSS 부싱 설치 전용 도구, 신속 설치."
+      "summary": "모든 전기 부싱 설치 전용 도구, 신속 설치."
     },
     {
       "id": 774,
@@ -594,7 +594,7 @@
       "id": 129,
       "categoryId": 8,
       "name": "폐단 단자 압착 도구",
-      "summary": "KSS 폐단 단자 압착 전용 도구, 견고한 압착."
+      "summary": "모든 전기 폐단 단자 압착 전용 도구, 견고한 압착."
     },
     {
       "id": 131,
@@ -13998,21 +13998,21 @@
   "news": [
     {
       "id": 96,
-      "title": "【 2026 타이베이 국제 자동화 산업전 】 오늘 개막! KSS J506 부스에 방문해 주세요~",
+      "title": "【 2026 타이베이 국제 자동화 산업전 】 오늘 개막! 모든 전기 J506 부스에 방문해 주세요~",
       "image": "assets/356927f9b5b43925.jpg",
       "date": "2026",
       "summary": "새로운 제품과 케이블 관리 소식을 확인하세요."
     },
     {
       "id": 95,
-      "title": "【 2026 타이베이 국제 자동화 산업 전시회 】KSS 참가 안내 (8월 19일~22일)",
+      "title": "【 2026 타이베이 국제 자동화 산업 전시회 】모든 전기 참가 안내 (8월 19일~22일)",
       "image": "assets/eaf4855926e66857.png",
       "date": "2026",
       "summary": "새로운 제품과 케이블 관리 소식을 확인하세요."
     },
     {
       "id": 94,
-      "title": "【2026 타이중 자동화 산업전 오늘 개막! KSS 1018 전시 구역에 오신 것을 환영합니다】",
+      "title": "【2026 타이중 자동화 산업전 오늘 개막! 모든 전기 1018 전시 구역에 오신 것을 환영합니다】",
       "image": "assets/703319dea6cdc1f5.jpg",
       "date": "2026",
       "summary": "새로운 제품과 케이블 관리 소식을 확인하세요."
@@ -14056,35 +14056,35 @@
   "homeImages": [
     {
       "image": "assets/28cca63cabe818b7.jpg",
-      "alt": "KSS Wiring Accessories-all products"
+      "alt": "모든 전기 Wiring Accessories-all products"
     },
     {
       "image": "assets/baf3da39d5b800f8.jpg",
-      "alt": "KSS Wiring Accessories-all products"
+      "alt": "모든 전기 Wiring Accessories-all products"
     },
     {
       "image": "assets/d89c4068f5d96f5a.jpg",
-      "alt": "KSS Wiring Accessories - Transportation"
+      "alt": "모든 전기 Wiring Accessories - Transportation"
     },
     {
       "image": "assets/4be68d7831cc2837.jpg",
-      "alt": "KSS Wiring Accessories - Transportation"
+      "alt": "모든 전기 Wiring Accessories - Transportation"
     },
     {
       "image": "assets/ff897bde8c93ce9e.jpg",
-      "alt": "KSS Wiring Accessories - Automotive"
+      "alt": "모든 전기 Wiring Accessories - Automotive"
     },
     {
       "image": "assets/a77961dda83b9b12.jpg",
-      "alt": "KSS Wiring Accessories - Automotive"
+      "alt": "모든 전기 Wiring Accessories - Automotive"
     },
     {
       "image": "assets/b001f17d75b71f01.jpg",
-      "alt": "KSS"
+      "alt": "모든 전기"
     },
     {
       "image": "assets/3df781ee6f6523bb.jpg",
-      "alt": "KSS"
+      "alt": "모든 전기"
     },
     {
       "image": "assets/16f613932310cf50.jpg",
@@ -14164,229 +14164,229 @@
     },
     {
       "image": "assets/3d891d02102f5c23.jpg",
-      "alt": "KSS"
+      "alt": "모든 전기"
     },
     {
       "image": "assets/20fef915d211e093.jpg",
-      "alt": "KSS CV-N612 UV Resistant Cable Tie - Nylon 612 Outdoor Use"
+      "alt": "모든 전기 CV-N612 UV Resistant Cable Tie - Nylon 612 Outdoor Use"
     },
     {
       "image": "assets/756dd9d419b5aa69.jpg",
-      "alt": "KSS CV-N46 Self-Lock Cable Tie - UL94V-2 Nylon 46 One-Piece"
+      "alt": "모든 전기 CV-N46 Self-Lock Cable Tie - UL94V-2 Nylon 46 One-Piece"
     },
     {
       "image": "assets/8a3734ee82d6539c.jpg",
-      "alt": "KSS DX Switch Mounting Bracket - PVC 45x45 Mosaic Box Wiring"
+      "alt": "모든 전기 DX Switch Mounting Bracket - PVC 45x45 Mosaic Box Wiring"
     },
     {
       "image": "assets/fbcba6533d54fdf1.jpg",
-      "alt": "KSS WA Wiring Duct Tool - Lid Opener for Cable Channel"
+      "alt": "모든 전기 WA Wiring Duct Tool - Lid Opener for Cable Channel"
     },
     {
       "image": "assets/af8afa122308ba5b.jpg",
-      "alt": "KSS CH Cable Holder - PP Wall and Ceiling Mount Wire Clip"
+      "alt": "모든 전기 CH Cable Holder - PP Wall and Ceiling Mount Wire Clip"
     },
     {
       "image": "assets/ea45363eb092c964.jpg",
-      "alt": "KSS MCH Cable Management Box - ABS Desktop Wire Organizer"
+      "alt": "모든 전기 MCH Cable Management Box - ABS Desktop Wire Organizer"
     },
     {
       "image": "assets/ed39d4a88e7ff8ce.jpg",
-      "alt": "KSS MGL Hook and Loop Cable Tie - POM Buckle Reusable Strap"
+      "alt": "모든 전기 MGL Hook and Loop Cable Tie - POM Buckle Reusable Strap"
     },
     {
       "image": "assets/a17e95575f5dc03d.jpg",
-      "alt": "KSS MTL Hook and Loop Cable Tie - Metal Buckle Heavy Duty"
+      "alt": "모든 전기 MTL Hook and Loop Cable Tie - Metal Buckle Heavy Duty"
     },
     {
       "image": "assets/0516b539585a8802.jpg",
-      "alt": "KSS PPC Pipe Clip - PE Wall Mount Cable and Pipe Holder"
+      "alt": "모든 전기 PPC Pipe Clip - PE Wall Mount Cable and Pipe Holder"
     },
     {
       "image": "assets/136fd4b4dfc1570d.jpg",
-      "alt": "KSS SWV Self-Adhesive Cable Mount - Stick-On Wire Holder"
+      "alt": "모든 전기 SWV Self-Adhesive Cable Mount - Stick-On Wire Holder"
     },
     {
       "image": "assets/5de24d2a956f18b2.jpg",
-      "alt": "KSS Nylon 66 Self-Locking Cable Tie for Electronics Wire Harness"
+      "alt": "모든 전기 Nylon 66 Self-Locking Cable Tie for Electronics Wire Harness"
     },
     {
       "image": "assets/f6ae95e42cce84ed.jpg",
-      "alt": "KSS Slotted PVC Wiring Duct for Electronic Control Cabinets"
+      "alt": "모든 전기 Slotted PVC Wiring Duct for Electronic Control Cabinets"
     },
     {
       "image": "assets/8a885b7de29d097f.jpg",
-      "alt": "KSS Cable Gland IP68 Strain Relief for Electronic Enclosures"
+      "alt": "모든 전기 Cable Gland IP68 Strain Relief for Electronic Enclosures"
     },
     {
       "image": "assets/6143cc69253e91cc.jpg",
-      "alt": "KSS Metal Detectable Blue Cable Tie for Food and Pharma Automation"
+      "alt": "모든 전기 Metal Detectable Blue Cable Tie for Food and Pharma Automation"
     },
     {
       "image": "assets/c3e2dbc2a4d3525f.jpg",
-      "alt": "KSS Slotted Wiring Duct for Industrial Automation Cabinet"
+      "alt": "모든 전기 Slotted Wiring Duct for Industrial Automation Cabinet"
     },
     {
       "image": "assets/ba4e567a8b293dc3.jpg",
-      "alt": "KSS Spiral Wrap Cable Sleeve for Automation Equipment Wiring"
+      "alt": "모든 전기 Spiral Wrap Cable Sleeve for Automation Equipment Wiring"
     },
     {
       "image": "assets/9f4658a35cc4fbaf.jpg",
-      "alt": "KSS Nylon 66 Standard Cable Tie for Automotive Wire Harness"
+      "alt": "모든 전기 Nylon 66 Standard Cable Tie for Automotive Wire Harness"
     },
     {
       "image": "assets/8ec9c1e949e6d5bf.jpg",
-      "alt": "KSS Corrugated Conduit Tubing for Automotive Engine Bay Wiring"
+      "alt": "모든 전기 Corrugated Conduit Tubing for Automotive Engine Bay Wiring"
     },
     {
       "image": "assets/ffdb01bf5ea0f921.jpg",
-      "alt": "KSS Self-Adhesive Cable Tie Mount for Automotive Interior"
+      "alt": "모든 전기 Self-Adhesive Cable Tie Mount for Automotive Interior"
     },
     {
       "image": "assets/5be76eb98f52e3d8.jpg",
-      "alt": "KSS UV Resistant Black Cable Tie for Marine Outdoor Use"
+      "alt": "모든 전기 UV Resistant Black Cable Tie for Marine Outdoor Use"
     },
     {
       "image": "assets/20b546f709b111ce.jpg",
-      "alt": "KSS Marine Edge Protection Strip for Cable Pass-Through Areas"
+      "alt": "모든 전기 Marine Edge Protection Strip for Cable Pass-Through Areas"
     },
     {
       "image": "assets/5b52ea77cd4a4853.jpg",
-      "alt": "KSS Corrugated Conduit for Marine Cable Routing and Protection"
+      "alt": "모든 전기 Corrugated Conduit for Marine Cable Routing and Protection"
     },
     {
       "image": "assets/8b516b293778c927.jpg",
-      "alt": "KSS PVC Wiring Duct for Building Electrical Distribution"
+      "alt": "모든 전기 PVC Wiring Duct for Building Electrical Distribution"
     },
     {
       "image": "assets/f919da314ca3ca67.jpg",
-      "alt": "KSS Nail-In Cable Clip for Building Wire Installation"
+      "alt": "모든 전기 Nail-In Cable Clip for Building Wire Installation"
     },
     {
       "image": "assets/56a6eb0f699578d9.jpg",
-      "alt": "KSS Corrugated Conduit for Building Cable Protection"
+      "alt": "모든 전기 Corrugated Conduit for Building Cable Protection"
     },
     {
       "image": "assets/c29d3a1c2fab4f59.jpg",
-      "alt": "KSS Wiring Duct for Railway Signaling Cabinet Installation"
+      "alt": "모든 전기 Wiring Duct for Railway Signaling Cabinet Installation"
     },
     {
       "image": "assets/faa95cff47a4cf47.jpg",
-      "alt": "KSS Low Smoke Cable Tie for Railway Rolling Stock Wiring"
+      "alt": "모든 전기 Low Smoke Cable Tie for Railway Rolling Stock Wiring"
     },
     {
       "image": "assets/217968258c5e4359.jpg",
-      "alt": "KSS Cable Gland IP68 for Railway Junction Box and Enclosures"
+      "alt": "모든 전기 Cable Gland IP68 for Railway Junction Box and Enclosures"
     },
     {
       "image": "assets/b4b87618cdb97f91.jpg",
-      "alt": "KSS Nylon Cable Tie for Robot Arm Wire Harness Bundling"
+      "alt": "모든 전기 Nylon Cable Tie for Robot Arm Wire Harness Bundling"
     },
     {
       "image": "assets/115fa5821c92757b.jpg",
-      "alt": "KSS Spiral Wrap for Robotic Joint Cable Protection"
+      "alt": "모든 전기 Spiral Wrap for Robotic Joint Cable Protection"
     },
     {
       "image": "assets/34a57c52dc16f2a0.jpg",
-      "alt": "KSS Cable Gland for Robotic Equipment Wiring Sealing"
+      "alt": "모든 전기 Cable Gland for Robotic Equipment Wiring Sealing"
     },
     {
       "image": "assets/3a9bc7a9538081dd.jpg",
-      "alt": "KSS UV Resistant Black Cable Tie for Photovoltaic Wiring"
+      "alt": "모든 전기 UV Resistant Black Cable Tie for Photovoltaic Wiring"
     },
     {
       "image": "assets/57d4c9ef6c5a0574.jpg",
-      "alt": "KSS Cable Gland for Solar PV Junction Box Outdoor Use"
+      "alt": "모든 전기 Cable Gland for Solar PV Junction Box Outdoor Use"
     },
     {
       "image": "assets/5a1c74342797b8bf.jpg",
-      "alt": "KSS Liquid Tight Flexible Conduit for Solar Farm Cabling"
+      "alt": "모든 전기 Liquid Tight Flexible Conduit for Solar Farm Cabling"
     },
     {
       "image": "assets/99d81c4bb07438d6.jpg",
-      "alt": "KSS Nylon Cable Tie for Network Cabinet and Server Rack"
+      "alt": "모든 전기 Nylon Cable Tie for Network Cabinet and Server Rack"
     },
     {
       "image": "assets/fb45b5a9f7ff2985.jpg",
-      "alt": "KSS Spiral Wrap Sleeve for Data Cable Bundling"
+      "alt": "모든 전기 Spiral Wrap Sleeve for Data Cable Bundling"
     },
     {
       "image": "assets/b0fdc49f3ecd8e52.jpg",
-      "alt": "KSS Self-Adhesive Mount for Telecom Cable Routing"
+      "alt": "모든 전기 Self-Adhesive Mount for Telecom Cable Routing"
     },
     {
       "image": "assets/ad7a219648dd5d6f.jpg",
-      "alt": "KSS Nylon Cable Tie for Art Installation and Creative Design"
+      "alt": "모든 전기 Nylon Cable Tie for Art Installation and Creative Design"
     },
     {
       "image": "assets/cbdadbee6a0d1e96.jpg",
-      "alt": "KSS Spiral Wrap for Decorative Cable Concealment"
+      "alt": "모든 전기 Spiral Wrap for Decorative Cable Concealment"
     },
     {
       "image": "assets/f71b9f99fcd2bc4d.jpg",
-      "alt": "KSS Corrugated Tubing for Stage Lighting Cable Management"
+      "alt": "모든 전기 Corrugated Tubing for Stage Lighting Cable Management"
     },
     {
       "image": "assets/03fe52187db7a105.jpg",
-      "alt": "KSS Cable Management for Electronics Control Panel Assembly"
+      "alt": "모든 전기 Cable Management for Electronics Control Panel Assembly"
     },
     {
       "image": "assets/65e6cbea92f9f23d.jpg",
-      "alt": "KSS Cable Management for Industrial Automation Factory Line"
+      "alt": "모든 전기 Cable Management for Industrial Automation Factory Line"
     },
     {
       "image": "assets/531b49e11154eec5.jpg",
-      "alt": "KSS Cable Management for Automotive Body Welding Assembly Line"
+      "alt": "모든 전기 Cable Management for Automotive Body Welding Assembly Line"
     },
     {
       "image": "assets/023371fe92ed2c55.jpg",
-      "alt": "KSS Marine Cable Management for Container Ships and Vessels"
+      "alt": "모든 전기 Marine Cable Management for Container Ships and Vessels"
     },
     {
       "image": "assets/c09f89a882d46764.jpg",
-      "alt": "KSS Cable Management for Building Construction and Architecture"
+      "alt": "모든 전기 Cable Management for Building Construction and Architecture"
     },
     {
       "image": "assets/fb1598b80344e2d9.jpg",
-      "alt": "KSS Cable Management for High Speed Rail and Railway Systems"
+      "alt": "모든 전기 Cable Management for High Speed Rail and Railway Systems"
     },
     {
       "image": "assets/7a7b22f48caa20bf.jpg",
-      "alt": "KSS Cable Management for Robotics and Aerospace Applications"
+      "alt": "모든 전기 Cable Management for Robotics and Aerospace Applications"
     },
     {
       "image": "assets/a8c0b8683f88ced0.jpg",
-      "alt": "KSS Cable Management for Solar Panel Rooftop Installation"
+      "alt": "모든 전기 Cable Management for Solar Panel Rooftop Installation"
     },
     {
       "image": "assets/bdf9eeab687cd89e.jpg",
-      "alt": "KSS Cable Management for Data Center Server Room"
+      "alt": "모든 전기 Cable Management for Data Center Server Room"
     },
     {
       "image": "assets/20c483ad8aa72968.jpg",
-      "alt": "KSS Cable Ties Used in Installation Art and Fashion Design"
+      "alt": "모든 전기 Cable Ties Used in Installation Art and Fashion Design"
     },
     {
       "image": "assets/7774c799f99d8a8e.jpg",
-      "alt": "KSS 소개"
+      "alt": "모든 전기 소개"
     },
     {
       "image": "assets/1e3cffdd962fd370.jpg",
-      "alt": "KSS 소개"
+      "alt": "모든 전기 소개"
     },
     {
       "image": "assets/be3bacc0201f6d4f.svg",
-      "alt": "KSS Global Presence for Cable Management Solutions Worldwide"
+      "alt": "모든 전기 Global Presence for Cable Management Solutions Worldwide"
     },
     {
       "image": "assets/9e62969fb35a31a5.svg",
-      "alt": "KSS One-Stop Shopping for Complete Cable Management Product Range"
+      "alt": "모든 전기 One-Stop Shopping for Complete Cable Management Product Range"
     },
     {
       "image": "assets/584322ead5129e92.svg",
-      "alt": "KSS Pursuit of Excellence in Cable Management Quality and Service"
+      "alt": "모든 전기 Pursuit of Excellence in Cable Management Quality and Service"
     }
   ],
-  "logo": "assets/43640918b02e11b7.svg",
-  "footerLogo": "assets/e6b8adf9c8641751.svg"
+  "logo": "images/modeun-logo.svg",
+  "footerLogo": "images/modeun-logo-footer.svg"
 }

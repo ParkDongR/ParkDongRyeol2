@@ -34,7 +34,7 @@
   }
   async function api(path, data) {
     if (path === '/catalog') {
-      catalogRequest ||= fetch('data/catalog.json').then(r => { if (!r.ok) throw new Error('제품 정보를 불러오지 못했습니다.'); return r.json(); });
+      catalogRequest ||= fetch('data/catalog.json?v=brand-20261201').then(r => { if (!r.ok) throw new Error('제품 정보를 불러오지 못했습니다.'); return r.json(); });
       return catalogRequest;
     }
     if (path === '/session') return { token: '', member: null };
@@ -57,12 +57,12 @@
     ['기술정보', 'technical-date', [['자료 다운로드', 'technical-date'], ['기술정보', 'technology']]],
     ['최신소식', 'news', [['제품 소식', 'news', { cid: 2 }], ['뉴스 센터', 'news', { cid: 1 }], ['영상', 'news', { cid: 4 }]]],
     ['신제품', 'news-products', [['신제품 소개', 'news-products'], ['새로운 시리즈', 'news-products', { tgid: 2 }]]],
-    ['KSS 소개', 'brand', [['브랜드 이념', 'brand'], ['회사 소개', 'about'], ['회사 연혁', 'history'], ['글로벌 네트워크', 'global']]],
+    ['모든 전기 소개', 'brand', [['브랜드 이념', 'brand'], ['회사 소개', 'about'], ['회사 연혁', 'history'], ['글로벌 네트워크', 'global']]],
     ['문의하기', 'location', [['사업장', 'location'], ['문의 양식', 'contact'], ['오시는 길', 'traffic-control']]]
   ];
   function header() {
     const m = session.member;
-    $('#header').innerHTML = `<a class="brand" href="${link()}" aria-label="KSS 홈">${photo(catalog.logo, 'KSS — Keep it Simple & Safe', 'fetchpriority="high"')}</a>
+    $('#header').innerHTML = `<a class="brand" href="${link()}" aria-label="모든 전기 홈">${photo(catalog.logo, '모든 전기 — 전기와 배선의 모든 것', 'fetchpriority="high"')}</a>
       <div class="header-right"><div class="utility"><button type="button" data-panel="language">${icon('globe')} Language / 한국어</button><a href="${link('registered')}">${icon('user')}${m ? esc(m.name) : '회원센터'}</a><a href="${link('inquiry-list')}">${icon('cart')}견적 / 샘플 <span class="cart-count"></span></a></div>
       <nav class="desktop-nav" aria-label="주 메뉴">${menus.map(([name, action, children], i) => `<div class="nav-entry"><a class="nav-link" href="${link(action)}">${name}<span class="chevron">⌄</span></a><div class="dropdown ${i === 0 ? 'category-dropdown' : ''}">${(i === 0 ? [['전체 제품', 'products1'], ...catalog.categories.map(c => [c.name, 'products2', { fid: c.id }])] : children).map(([n, a, q]) => `<a href="${link(a, q)}">${esc(n)}</a>`).join('')}</div></div>`).join('')}
       <form class="header-search search-form" role="search"><input name="searchkey" placeholder="키워드 입력" aria-label="제품 키워드"><button aria-label="검색">${icon('search')}</button></form></nav></div>
@@ -70,7 +70,7 @@
     $$('.cart-count').forEach(e => { e.textContent = cart.length ? String(cart.length) : ''; });
   }
   function footer() {
-    $('#footer').innerHTML = `<button type="button" class="top-button" data-top>${icon('up')} TOP</button><div class="footer-body"><div class="container"><div class="footer-columns"><div><a href="${link()}">${photo(catalog.footerLogo || catalog.logo, 'KSS', 'class="footer-logo"')}</a><div class="footer-download"><select id="catalog-download" aria-label="자료 다운로드"><option value="">카탈로그 선택</option><option value="downloads/product-catalog.csv">제품 목록 — CSV</option></select><button type="button" data-download aria-label="선택한 자료 다운로드">${icon('download')}</button></div><div class="socials"><a href="https://www.facebook.com/KSS.WiringAccessories/" target="_blank" rel="noopener noreferrer" aria-label="KSS Facebook">f</a><a href="https://www.youtube.com/channel/UCqva7pKRgegdB-hsmbq5aZg" target="_blank" rel="noopener noreferrer" aria-label="KSS YouTube">▶</a><a href="https://www.instagram.com/kss_taiwan/" target="_blank" rel="noopener noreferrer" aria-label="KSS Instagram">◎</a><a href="https://www.linkedin.com/company/kss-wiring-accessories/" target="_blank" rel="noopener noreferrer" aria-label="KSS LinkedIn">in</a><button type="button" data-panel="language">${icon('globe')} 한국어</button></div></div><div class="footer-links">${menus.map(([name, action, children]) => `<div><h3><a href="${link(action)}">${name}</a></h3>${children.map(([n, a, q]) => `<a href="${link(a, q)}">${n}</a>`).join('')}</div>`).join('')}</div></div><div class="copyright"><span>KSS Reference · 둘러보기용 · 실제 접수 없음</span><span><a href="${link('privacy-policy')}">개인정보 처리 안내</a> · <a href="${link('site-term')}">이용 안내</a></span></div></div></div>`;
+    $('#footer').innerHTML = `<button type="button" class="top-button" data-top>${icon('up')} TOP</button><div class="footer-body"><div class="container"><div class="footer-columns"><div><a href="${link()}">${photo(catalog.footerLogo || catalog.logo, '모든 전기', 'class="footer-logo"')}</a><div class="footer-download"><select id="catalog-download" aria-label="자료 다운로드"><option value="">카탈로그 선택</option><option value="downloads/product-catalog.csv">제품 목록 — CSV</option></select><button type="button" data-download aria-label="선택한 자료 다운로드">${icon('download')}</button></div><div class="socials"><button type="button" data-panel="language">${icon('globe')} 한국어</button></div></div><div class="footer-links">${menus.map(([name, action, children]) => `<div><h3><a href="${link(action)}">${name}</a></h3>${children.map(([n, a, q]) => `<a href="${link(a, q)}">${n}</a>`).join('')}</div>`).join('')}</div></div><div class="copyright"><span>모든 전기 Reference · 둘러보기용 · 실제 접수 없음</span><span><a href="${link('privacy-policy')}">개인정보 처리 안내</a> · <a href="${link('site-term')}">이용 안내</a></span></div></div></div>`;
   }
   function closePanel() { $('#header-panel').hidden = true; $('#header-panel').dataset.panel = ''; $$('[data-panel]').forEach(b => b.setAttribute('aria-expanded', 'false')); }
   function togglePanel(type) {
@@ -82,27 +82,27 @@
     if (type === 'language') panel.innerHTML = `<div class="narrow container"><h2>Language</h2><p>현재 제공 언어: <strong>한국어</strong></p><button type="button" class="button" data-close-panel>한국어로 계속 보기</button></div>`;
   }
   function crumbs(items = []) { return `<div class="container"><nav class="breadcrumb" aria-label="현재 위치"><span><a href="${link()}">홈</a></span>${items.map(([name, href]) => `<span>${href ? `<a href="${href}">${esc(name)}</a>` : esc(name)}</span>`).join('')}</nav></div>`; }
-  function shell(title, content, items = [[title]], intro = '', narrow = false) { document.title = `${title} | KSS`; return `${crumbs(items)}<section class="page"><div class="container ${narrow ? 'narrow' : ''}"><h1 class="page-title">${esc(title)}</h1>${intro ? `<p class="page-intro">${esc(intro)}</p>` : ''}${content}</div></section>`; }
+  function shell(title, content, items = [[title]], intro = '', narrow = false) { document.title = `${title} | 모든 전기`; return `${crumbs(items)}<section class="page"><div class="container ${narrow ? 'narrow' : ''}"><h1 class="page-title">${esc(title)}</h1>${intro ? `<p class="page-intro">${esc(intro)}</p>` : ''}${content}</div></section>`; }
   function familyCard(c) { return `<div class="family-cell"><a class="family-card" href="${link('products2', { fid: c.id })}"><h2>${esc(c.name)}</h2><div class="family-image">${photo(c.image, c.name)}</div></a></div>`; }
   function seriesCard(s) { return `<a class="series-card" href="${seriesUrl(s)}">${photo(s.image, s.name)}<h3>${esc(s.name)}</h3></a>`; }
   function empty(title, message = '', href = link('products1'), label = '제품 둘러보기') { return `<div class="empty-state"><h2>${esc(title)}</h2>${message ? `<p>${esc(message)}</p>` : ''}<a class="button" href="${href}">${esc(label)} ${icon('arrow')}</a></div>`; }
   function familyCrumbs(c, sub, s) { return [['제품정보', link('products1')], ...(c ? [[c.name, link('products2', { fid: c.id })]] : []), ...(sub ? [[sub.name, link('products3', { fid: c?.id || sub.categoryId, sid: sub.id })]] : []), ...(s ? [[s.name, seriesUrl(s)]] : [])]; }
   function renderHome() {
-    document.title = 'KSS | 케이블 관리 전문가';
+    document.title = '모든 전기 | 케이블 관리 전문가';
     const hero = catalog.homeImages.slice(0, 8); heroIndex = 0;
     const newest = catalog.series.filter(s => [790, 792, 765].includes(s.id));
     const featured = [...newest, ...catalog.series.filter(s => !newest.includes(s))].slice(0, 3);
     const application = catalog.homeImages.find(im => /Control Panel Assembly/i.test(im.alt)) || hero[0];
-    $('#main').innerHTML = `<section class="hero" aria-label="KSS 메인 배너"><a href="${link('products1')}" id="hero-link"><picture><source id="hero-mobile" media="(max-width:480px)" srcset="${esc(hero[1]?.image || hero[0]?.image)}"><img id="hero-image" src="${esc(hero[0]?.image)}" alt="KSS 케이블 관리 제품" fetchpriority="high"></picture></a><button type="button" class="hero-arrow prev" data-hero-step="-1" aria-label="이전 배너">‹</button><button type="button" class="hero-arrow next" data-hero-step="1" aria-label="다음 배너">›</button><div class="hero-dots">${[0, 1, 2, 3].map(i => `<button type="button" data-hero-index="${i}" class="${i === 0 ? 'active' : ''}" aria-label="배너 ${i + 1}"></button>`).join('')}</div><div class="hero-caption"><strong>KSS</strong> Keep it Simple &amp; Safe.<br>케이블 관리의 새로운 기준.</div></section>
+    $('#main').innerHTML = `<section class="hero" data-slide="0" aria-label="모든 전기 메인 배너"><a href="${link('products1')}" id="hero-link"><picture><source id="hero-mobile" media="(max-width:480px)" srcset="${esc(hero[1]?.image || hero[0]?.image)}"><img id="hero-image" src="${esc(hero[0]?.image)}" alt="모든 전기 케이블 관리 제품" fetchpriority="high"></picture><div class="hero-brand"><strong>모든 전기</strong><span>전기와 배선의 모든 것</span><p>케이블 관리의 새로운 기준.</p></div></a><button type="button" class="hero-arrow prev" data-hero-step="-1" aria-label="이전 배너">‹</button><button type="button" class="hero-arrow next" data-hero-step="1" aria-label="다음 배너">›</button><div class="hero-dots">${[0, 1, 2, 3].map(i => `<button type="button" data-hero-index="${i}" class="${i === 0 ? 'active' : ''}" aria-label="배너 ${i + 1}"></button>`).join('')}</div><div class="hero-caption"><strong>모든 전기</strong> 전기와 배선의 모든 것.<br>케이블 관리의 새로운 기준.</div></section>
       <section class="section home-family"><div class="container"><h2 class="section-title">주요 제품</h2><div class="carousel"><div class="carousel-track">${catalog.categories.map(familyCard).join('')}</div></div><div class="center"><a class="pill" href="${link('products1')}">전체 제품 보기 ${icon('arrow')}</a></div></div></section>
-      <section class="section"><div class="container"><h2 class="section-title">신제품 개발</h2>${photo(catalog.homeImages[27]?.image, 'KSS 신제품 개발', 'class="development-image"')}</div></section>
+      <section class="section"><div class="container"><h2 class="section-title">신제품 개발</h2>${photo(catalog.homeImages[27]?.image, '모든 전기 신제품 개발', 'class="development-image"')}</div></section>
       <section class="section soft"><div class="container"><h2 class="section-title">신제품</h2><div class="new-grid">${featured.map(s => `<a class="new-card" href="${seriesUrl(s)}">${photo(s.image, s.name)}<div class="body"><h3>${esc(s.name)}</h3><p>${esc(category(s.categoryId)?.name)}</p></div><div class="stripe">제품정보 ${icon('arrow')}</div></a>`).join('')}</div></div></section>
-      <section class="section"><div class="container application"><div><h2 class="section-title">산업 응용</h2><h3>Keep it Simple &amp; Safe</h3><p>다양한 제품과 규격으로 배선 정리와 케이블 보호를 지원합니다.</p><a class="pill" href="${link('products1')}">솔루션 살펴보기 ${icon('arrow')}</a></div>${photo(application?.image, '케이블 관리 솔루션')}</div></section>
-      <section class="section soft"><div class="container"><h2 class="section-title">KSS 소개</h2><div class="value-grid">${[['01', '다양한 제품', '용도에 맞는 배선 자재'], ['02', '제품 규격', '비교하기 편리한 제품 정보'], ['03', '고객 서비스', '견적과 샘플을 한곳에서']].map(([n, t, d]) => `<div class="value-item"><div class="value-icon">${n}</div><div><h3>${t}</h3><p>${d}</p></div></div>`).join('')}</div></div></section>`;
+      <section class="section"><div class="container application"><div><h2 class="section-title">산업 응용</h2><h3>전기와 배선의 모든 것</h3><p>다양한 제품과 규격으로 배선 정리와 케이블 보호를 지원합니다.</p><a class="pill" href="${link('products1')}">솔루션 살펴보기 ${icon('arrow')}</a></div>${photo(application?.image, '케이블 관리 솔루션')}</div></section>
+      <section class="section soft"><div class="container"><h2 class="section-title">모든 전기 소개</h2><div class="value-grid">${[['01', '다양한 제품', '용도에 맞는 배선 자재'], ['02', '제품 규격', '비교하기 편리한 제품 정보'], ['03', '고객 서비스', '견적과 샘플을 한곳에서']].map(([n, t, d]) => `<div class="value-item"><div class="value-icon">${n}</div><div><h3>${t}</h3><p>${d}</p></div></div>`).join('')}</div></div></section>`;
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) heroTimer = setInterval(() => moveHero(1), 5000);
   }
-  function moveHero(step, exact) { if (!$('#hero-image')) return; heroIndex = exact ?? (heroIndex + step + 4) % 4; const items = catalog.homeImages; $('#hero-image').src = items[heroIndex * 2]?.image || items[0]?.image; $('#hero-mobile').srcset = items[heroIndex * 2 + 1]?.image || items[0]?.image; $$('[data-hero-index]').forEach((b, i) => b.classList.toggle('active', i === heroIndex)); }
-  function renderFamilies() { $('#main').innerHTML = shell('KSS 전체 제품', `<div class="family-grid">${catalog.categories.map(familyCard).join('')}</div>`, [['제품정보']], '제품 소개 텍스트 블록'); }
+  function moveHero(step, exact) { if (!$('#hero-image')) return; heroIndex = exact ?? (heroIndex + step + 4) % 4; const items = catalog.homeImages; $('.hero').dataset.slide = String(heroIndex); $('#hero-image').src = items[heroIndex * 2]?.image || items[0]?.image; $('#hero-mobile').srcset = items[heroIndex * 2 + 1]?.image || items[0]?.image; $$('[data-hero-index]').forEach((b, i) => b.classList.toggle('active', i === heroIndex)); }
+  function renderFamilies() { $('#main').innerHTML = shell('모든 전기 전체 제품', `<div class="family-grid">${catalog.categories.map(familyCard).join('')}</div>`, [['제품정보']], '제품 소개 텍스트 블록'); }
   function filters(c, subid = 0, keyword = '') { return `<div class="filter-box"><button class="filter-toggle" type="button" data-filter-toggle aria-expanded="false">검색 펼치기 +</button><form class="filter-form" id="category-filter" hidden><input type="hidden" name="fid" value="${c.id}"><label>제품 분류<select name="sid"><option value="">전체</option>${catalog.subcategories.filter(s => s.categoryId === c.id).map(s => `<option value="${s.id}" ${s.id === Number(subid) ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label><label>키워드<input name="keyword" value="${esc(keyword)}" placeholder="시리즈 또는 품번"></label><button class="button">${icon('search')}검색</button></form></div>`; }
   function renderCategory(q) {
     const c = category(q.get('fid')); if (!c) { $('#main').innerHTML = shell('제품정보', empty('제품 분류를 찾을 수 없습니다.')); return; }
@@ -116,7 +116,7 @@
     if (sid) content += `<div class="series-grid">${relevant.map(seriesCard).join('')}</div>`;
     else content += groups.map(g => { const list = relevant.filter(s => s.subcategoryId === g.id); if (!list.length) return ''; return `<section class="sub-row"><div class="sub-info"><h2><a href="${link('products3', { fid: c.id, sid: g.id })}">${esc(g.name)}</a></h2><p>${esc(g.summary)}</p><a class="text-link" href="${link('products3', { fid: c.id, sid: g.id })}">제품 더보기 →</a></div><div class="series-track">${list.map(seriesCard).join('')}</div></section>`; }).join('');
     if (!relevant.length) content += empty('검색 조건에 맞는 제품이 없습니다.', '다른 검색어나 분류로 다시 찾아보세요.', link('products2', { fid: c.id }), '검색 초기화');
-    document.title = `${sub?.name || c.name} | KSS`; $('#main').innerHTML = `${crumbs(familyCrumbs(c, sub))}<section class="page"><div class="container">${content}</div></section>`;
+    document.title = `${sub?.name || c.name} | 모든 전기`; $('#main').innerHTML = `${crumbs(familyCrumbs(c, sub))}<section class="page"><div class="container">${content}</div></section>`;
   }
   function gallery(s) { const images = [...new Set(s.gallery?.length ? s.gallery : [s.image])]; return `<div class="gallery"><button type="button" class="main-photo" data-zoom><img id="main-product-image" src="${esc(images[0] || 'images/placeholder.svg')}" alt="${esc(s.name)}"></button><div class="thumbs">${images.map((im, i) => `<button type="button" data-photo="${esc(im)}" class="${i ? '' : 'active'}" aria-label="제품 사진 ${i + 1}">${photo(im, s.name)}</button>`).join('')}</div></div>`; }
   function productTable(items) {
@@ -128,12 +128,12 @@
     const s = series(q.get('cid')); if (!s) { $('#main').innerHTML = shell('제품정보', empty('시리즈를 찾을 수 없습니다.')); return; }
     const c = category(s.categoryId), sub = subcategory(s.subcategoryId), items = catalog.products.filter(p => p.seriesId === s.id);
     const content = `<div class="gallery-layout">${gallery(s)}<div class="product-copy"><h1>${esc(s.name)}</h1><p>${esc(s.description)}</p><p>${esc(c?.name)} · ${esc(sub?.name || '제품 시리즈')}</p><p>제품의 규격을 비교하고 필요한 품목을 견적 또는 샘플 목록에 추가하세요.</p><div class="detail-links"><a href="#specifications">규격표 보기 ${icon('arrow')}</a><a href="downloads/product-catalog.csv" download>${icon('download')}제품 목록</a></div></div></div><div class="table-tools" id="specifications"><h2>제품 규격 <span class="muted">${items.length}개 모델</span></h2><input type="search" id="spec-search" placeholder="표에서 품번 찾기" aria-label="규격표 품번 검색"></div>${productTable(items)}<section class="section"><h2 class="category-head">관련 제품</h2><div class="series-track">${catalog.series.filter(other => other.categoryId === s.categoryId && other.id !== s.id).slice(0, 8).map(seriesCard).join('')}</div></section>`;
-    document.title = `${s.name} | KSS`; $('#main').innerHTML = `${crumbs(familyCrumbs(c, sub, s))}<section class="page"><div class="container">${content}</div></section>`;
+    document.title = `${s.name} | 모든 전기`; $('#main').innerHTML = `${crumbs(familyCrumbs(c, sub, s))}<section class="page"><div class="container">${content}</div></section>`;
   }
   function renderProduct(q) {
     const p = product(q.get('id')); if (!p) { $('#main').innerHTML = shell('제품정보', empty('제품을 찾을 수 없습니다.')); return; }
     const s = series(p.seriesId), c = category(p.categoryId), sub = subcategory(p.subcategoryId);
-    document.title = `${p.name} | KSS`;
+    document.title = `${p.name} | 모든 전기`;
     $('#main').innerHTML = `${crumbs([...familyCrumbs(c, sub, s), [p.code]])}<section class="page"><div class="container"><div class="gallery-layout">${gallery({ ...s, name: p.name, image: p.image, gallery: [p.image, ...(s?.gallery || [])] })}<div class="product-copy"><h1>${esc(p.name)}</h1><p><strong>모델 : ${esc(p.code)}</strong></p><p>${esc(p.description || `${c?.name || ''} 제품입니다. 아래 규격을 확인하고 용도에 맞는 제품을 선택하세요.`)}</p><div class="action-group"><button type="button" class="button green" data-add="${p.id}" data-kind="sample">샘플 요청</button><button type="button" class="button" data-add="${p.id}" data-kind="quote">${icon('cart')} 견적에 추가</button></div><div class="detail-links"><a href="downloads/product-catalog.csv" download>${icon('download')}제품 목록</a><a href="#specifications">규격 정보</a><button type="button" data-print>인쇄</button><button type="button" data-copy-link>링크 복사</button></div></div></div><nav class="spec-tabs"><a href="#specifications">제품 규격</a><a href="#related-products">관련 제품</a></nav><dl class="spec-list" id="specifications">${Object.entries({ '모델': p.code, ...p.attributes }).map(([k, v]) => `<div class="spec-pair"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><section class="section" id="related-products"><h2 class="category-head">관련 제품</h2><div class="series-track">${catalog.series.filter(other => other.categoryId === p.categoryId && other.id !== p.seriesId).slice(0, 8).map(seriesCard).join('')}</div></section></div></section>`;
   }
   function renderSearch(q) {
@@ -204,8 +204,8 @@
   function renderContent(action) {
     if (action === 'technical-date' || action === 'technology') { $('#main').innerHTML = shell(action === 'technical-date' ? '자료 다운로드' : '기술정보', `<div class="article"><p>제품별 규격은 시리즈 규격표와 개별 제품 상세에서 확인할 수 있습니다.</p><a class="download-row" href="downloads/product-catalog.csv" download><strong>제품 목록 · CSV</strong>${icon('download')}</a>${catalog.categories.map(c => `<a class="download-row" href="${link('products2', { fid: c.id })}"><span>${esc(c.name)} · 제품 규격</span>${icon('arrow')}</a>`).join('')}</div>`, [['기술정보']], '', true); return; }
     const info = {
-      brand: ['브랜드 이념', 'Keep it Simple & Safe', '배선 정리와 케이블 보호를 위한 다양한 제품을 한곳에서 확인하세요.'],
-      about: ['회사 소개', '케이블 관리 전문가 KSS', '케이블 타이, 덕트, 마커, 클램프와 다양한 배선 자재를 소개합니다.'],
+      brand: ['브랜드 이념', '전기와 배선의 모든 것', '배선 정리와 케이블 보호를 위한 다양한 제품을 한곳에서 확인하세요.'],
+      about: ['회사 소개', '케이블 관리 전문가 모든 전기', '케이블 타이, 덕트, 마커, 클램프와 다양한 배선 자재를 소개합니다.'],
       history: ['회사 연혁', '케이블 관리의 발전', '다양한 산업과 함께하는 제품 시리즈를 살펴보세요.'],
       global: ['글로벌 네트워크', '세계로 연결되는 솔루션', '제품 및 거래 관련 사항은 문의 양식을 통해 접수할 수 있습니다.'],
       location: ['사업장', '제품과 서비스를 연결합니다', '제품 상담과 견적, 샘플에 대한 문의를 남겨주세요.'],
@@ -215,7 +215,7 @@
     }[action];
     if (!info) { $('#main').innerHTML = shell('페이지를 찾을 수 없습니다.', empty('요청한 페이지가 없습니다.')); return; }
     const [title, heading, text] = info;
-    $('#main').innerHTML = shell(title, `<article class="article narrow container"><h2>${heading}</h2><p>${esc(text)}</p>${['privacy-policy', 'site-term'].includes(action) ? '' : `<div class="feature-block">${photo(catalog.categories[2]?.image, 'KSS 제품')}<div><h2>다양한 제품과 규격</h2><p>필요한 제품을 탐색하고 규격을 비교한 뒤 견적과 샘플을 요청하세요.</p><a class="pill" href="${link('products1')}">제품정보 ${icon('arrow')}</a></div></div><div class="action-group"><a class="button" href="${link('contact')}">문의 양식</a><a class="button outline" href="${link('products1')}">전체 제품</a></div>`}</article>`);
+    $('#main').innerHTML = shell(title, `<article class="article narrow container"><h2>${heading}</h2><p>${esc(text)}</p>${['privacy-policy', 'site-term'].includes(action) ? '' : `<div class="feature-block">${photo(catalog.categories[2]?.image, '모든 전기 제품')}<div><h2>다양한 제품과 규격</h2><p>필요한 제품을 탐색하고 규격을 비교한 뒤 견적과 샘플을 요청하세요.</p><a class="pill" href="${link('products1')}">제품정보 ${icon('arrow')}</a></div></div><div class="action-group"><a class="button" href="${link('contact')}">문의 양식</a><a class="button outline" href="${link('products1')}">전체 제품</a></div>`}</article>`);
   }
   let renderId = 0;
   async function render() {

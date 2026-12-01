@@ -34,7 +34,7 @@
   }
   async function api(path, data) {
     if (path === '/catalog') {
-      catalogRequest ||= fetch('data/catalog.json?v=brand-20261201').then(r => { if (!r.ok) throw new Error('제품 정보를 불러오지 못했습니다.'); return r.json(); });
+      catalogRequest ||= fetch('data/catalog.json?v=symbols-20261201').then(r => { if (!r.ok) throw new Error('제품 정보를 불러오지 못했습니다.'); return r.json(); });
       return catalogRequest;
     }
     if (path === '/session') return { token: '', member: null };

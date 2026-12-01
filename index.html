@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="제품 분류와 규격을 비교하고 견적 및 샘플을 요청하는 케이블 관리 카탈로그">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#1e1eaa">
+  <title>KSS 전체 제품</title>
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script src="js/site.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">본문으로 바로가기</a>
+  <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 6 6"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4" fill="currentColor" stroke="none"/><path d="M4 22v-4a8 8 0 0 1 16 0v4Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M2 3h3l3 12h11l3-9H6M9 18h10"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M1 4h22M1 12h22M1 20h22"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m4 4 16 16M20 4 4 20"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M3 16v6h18v-6"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m3 12 6 6L21 5"/></symbol>
+  </svg>
+  <header id="header" class="site-header"></header>
+  <div id="header-panel" class="header-panel" hidden></div>
+  <main id="main" tabindex="-1"><div class="loading"><span></span>제품 정보를 불러오는 중입니다.</div></main>
+  <footer id="footer"></footer>
+  <nav class="mobile-bottom" aria-label="빠른 메뉴">
+    <a href="index.html?action=inquiry-list"><svg class="icon"><use href="#i-cart"/></svg>견적 / 샘플 <span class="cart-count"></span></a>
+    <button type="button" data-top><svg class="icon"><use href="#i-up"/></svg>TOP</button>
+  </nav>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="image-dialog" class="image-dialog"><button type="button" class="icon-button" data-close-image aria-label="사진 닫기"><svg class="icon"><use href="#i-close"/></svg></button><img id="zoom-image" alt="제품 확대 사진"></dialog>
+</body>
+</html>

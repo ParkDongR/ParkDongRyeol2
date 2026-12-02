@@ -1,301 +1,111 @@
-'use strict';
 (() => {
-  let catalog, session = { token: '', member: null }, cart = [], heroIndex = 0, heroTimer, toastTimer;
+  'use strict';
   const $ = (s, root = document) => root.querySelector(s);
-  const $$ = (s, root = document) => [...root.querySelectorAll(s)];
-  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-  const BASE_PATH = new URL('./', location.href).pathname;
-  const link = (action = '', values = {}) => `${BASE_PATH}index.html${action ? '?' + new URLSearchParams({ action, ...values }) : ''}`;
-  const category = id => catalog.categories.find(c => c.id === Number(id));
-  const subcategory = id => catalog.subcategories.find(c => c.id === Number(id));
-  const series = id => catalog.series.find(s => s.id === Number(id));
-  const product = id => catalog.products.find(p => p.id === Number(id));
-  const seriesUrl = s => link('products3-1', { fid: s.categoryId, sid: s.subcategoryId, cid: s.id });
-  const productUrl = p => link('products4', { fid: p.categoryId, sid: p.subcategoryId, cid: p.seriesId, id: p.id });
-  const photo = (src, alt = '', extra = '') => `<img src="${esc(src || 'images/placeholder.svg')}" alt="${esc(alt)}" loading="lazy" decoding="async" ${extra}>`;
-  const date = value => new Date(value).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' });
-  function toast(message, error = false) {
-    clearTimeout(toastTimer); const el = $('#toast'); el.textContent = message; el.classList.toggle('error', error); el.hidden = false;
-    toastTimer = setTimeout(() => { el.hidden = true; }, 4200);
-  }
-  const CART_KEY = 'kss-reference:ParkDongRyeol2:cart:v1';
-  let catalogRequest;
-  function savedCart() {
-    try {
-      const items = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
-      if (!Array.isArray(items)) return [];
-      return items.filter(i => i && Number.isInteger(i.productId) && ['quote','sample'].includes(i.kind) && Number.isInteger(i.quantity) && i.quantity > 0 && i.quantity <= 999999 && product(i.productId)).slice(0,100);
-    } catch { return []; }
-  }
-  function storeCart(items) {
-    try { localStorage.setItem(CART_KEY, JSON.stringify(items)); }
-    catch { throw new Error('목록을 저장하지 못했습니다. 브라우저의 사이트 저장 허용 여부를 확인해 주세요.'); }
-  }
-  async function api(path, data) {
-    if (path === '/catalog') {
-      catalogRequest ||= fetch('data/catalog.json?v=symbols-20261201').then(r => { if (!r.ok) throw new Error('제품 정보를 불러오지 못했습니다.'); return r.json(); });
-      return catalogRequest;
-    }
-    if (path === '/session') return { token: '', member: null };
-    if (path === '/cart' && data === undefined) return savedCart().map(i => ({...i, product: product(i.productId)}));
-    if (path === '/cart' && data) {
-      if (!['quote','sample'].includes(data.kind) || !product(data.productId) || !Number.isInteger(data.quantity) || data.quantity < 1 || data.quantity > 999999) throw new Error('제품과 수량을 확인해 주세요.');
-      const items = savedCart();
-      const item = items.find(i => i.productId === data.productId && i.kind === data.kind);
-      if (item) item.quantity = data.quantity;
-      else { if (items.length >= 100) throw new Error('한 목록에 최대 100개 품목을 담을 수 있습니다.'); items.push({productId:data.productId, kind:data.kind, quantity:data.quantity}); }
-      storeCart(items); return {ok:true};
-    }
-    if (path === '/cart/remove') { storeCart(savedCart().filter(i => i.productId !== data.productId || i.kind !== data.kind)); return {ok:true}; }
-    throw new Error('이 사이트는 둘러보기용입니다. 실제 로그인·서버 접수는 제공하지 않습니다.');
-  }
-  async function refreshSession() { session = await api('/session'); }
-  async function refreshCart() { cart = await api('/cart'); $$('.cart-count').forEach(e => { e.textContent = cart.length ? String(cart.length) : ''; }); }
-  const menus = [
-    ['제품정보', 'products1', [['전체 제품', 'products1'], ...[]]],
-    ['기술정보', 'technical-date', [['자료 다운로드', 'technical-date'], ['기술정보', 'technology']]],
-    ['최신소식', 'news', [['제품 소식', 'news', { cid: 2 }], ['뉴스 센터', 'news', { cid: 1 }], ['영상', 'news', { cid: 4 }]]],
-    ['신제품', 'news-products', [['신제품 소개', 'news-products'], ['새로운 시리즈', 'news-products', { tgid: 2 }]]],
-    ['모든 전기 소개', 'brand', [['브랜드 이념', 'brand'], ['회사 소개', 'about'], ['회사 연혁', 'history'], ['글로벌 네트워크', 'global']]],
-    ['문의하기', 'location', [['사업장', 'location'], ['문의 양식', 'contact'], ['오시는 길', 'traffic-control']]]
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const paths = {
+    phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.4 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.6 1.9Z"/>',
+    bolt:'<path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/>',
+    light:'<path d="M9 18h6m-5 4h4M8.5 14a6 6 0 1 1 7 0c-1 1-1.5 2-1.5 4h-4c0-2-.5-3-1.5-4Z"/>',
+    fan:'<circle cx="12" cy="12" r="2"/><path d="M12 10c-5-7 2-11 4-6 1 3-2 5-4 6Zm2 2c7-5 11 2 6 4-3 1-5-2-6-4Zm-2 2c5 7-2 11-4 6-1-3 2-5 4-6Zm-2-2C3 17-1 10 4 8c3-1 5 2 6 4Z"/>',
+    shield:'<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+    mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>',
+    check:'<path d="m5 12 4 4L19 6"/>',
+    copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H3v13h5"/>',
+    home:'<path d="m3 10 9-7 9 7v11h-6v-8H9v8H3V10Z"/>',
+  };
+  const icon = name => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.bolt}</svg>`;
+  const company = {name:'모든전기(주)',representative:'최형민',business:'366-15-02450',phone:'0508-9597-1538',mobile:'010-8433-8164',email:'min980307@naver.com',address:'경기도 평택시 세교공원로 65'};
+  const photo = (name, alt, extra='') => `<img src="images/company/${name}.${name === 'fan-room' ? 'svg' : 'jpg'}" alt="${esc(alt)}" ${extra}>`;
+  const services = [
+    {id:'wiring',icon:'bolt',name:'전기 배선 · 누전 점검',text:'자꾸 내려가는 차단기, 불편한 콘센트. 전기 배선 수리와 설치, 누전 문제를 상담합니다.',tags:'배선 수리 / 콘센트 / 누전 점검'},
+    {id:'lighting',icon:'light',name:'조명 수리 · 설치',text:'꺼진 조명의 교체부터 공간에 맞는 새 조명까지. 전열·전등기구 교체와 신설을 도와드립니다.',tags:'조명 교체 / 전등기구 신설'},
+    {id:'fan',icon:'fan',name:'환풍기 · 실링팬',text:'고장 난 환풍기 수리와 교체, 실링팬 설치. 설치할 공간과 제품을 함께 알려주세요.',tags:'환풍기 수리 / 실링팬 설치'},
+    {id:'remodel',icon:'home',name:'리모델링 전기 시공',text:'집 전체 리모델링에 필요한 전기 배선과 조명 설치를 공간의 변화에 맞춰 상담합니다.',tags:'전체 배선 / 조명 계획 / 전기 설치'}
   ];
-  function header() {
-    const m = session.member;
-    $('#header').innerHTML = `<a class="brand" href="${link()}" aria-label="모든 전기 홈">${photo(catalog.logo, '모든 전기 — 전기와 배선의 모든 것', 'fetchpriority="high"')}</a>
-      <div class="header-right"><div class="utility"><button type="button" data-panel="language">${icon('globe')} Language / 한국어</button><a href="${link('registered')}">${icon('user')}${m ? esc(m.name) : '회원센터'}</a><a href="${link('inquiry-list')}">${icon('cart')}견적 / 샘플 <span class="cart-count"></span></a></div>
-      <nav class="desktop-nav" aria-label="주 메뉴">${menus.map(([name, action, children], i) => `<div class="nav-entry"><a class="nav-link" href="${link(action)}">${name}<span class="chevron">⌄</span></a><div class="dropdown ${i === 0 ? 'category-dropdown' : ''}">${(i === 0 ? [['전체 제품', 'products1'], ...catalog.categories.map(c => [c.name, 'products2', { fid: c.id }])] : children).map(([n, a, q]) => `<a href="${link(a, q)}">${esc(n)}</a>`).join('')}</div></div>`).join('')}
-      <form class="header-search search-form" role="search"><input name="searchkey" placeholder="키워드 입력" aria-label="제품 키워드"><button aria-label="검색">${icon('search')}</button></form></nav></div>
-      <div class="mobile-actions"><button class="icon-button" type="button" data-panel="search" aria-label="검색 열기" aria-expanded="false">${icon('search')}</button><button class="icon-button" type="button" data-panel="member" aria-label="회원 메뉴 열기" aria-expanded="false">${icon('user')}</button><button class="icon-button" type="button" data-panel="menu" aria-label="전체 메뉴 열기" aria-expanded="false">${icon('menu')}</button></div>`;
-    $$('.cart-count').forEach(e => { e.textContent = cart.length ? String(cart.length) : ''; });
+  const cases = [
+    {id:'lighting-home',category:'조명',service:'lighting',image:'lighting-interior',title:'거실과 주방의 조명을 하나의 분위기로',scope:'주거 공간 · 조명 교체 구성',text:'거실과 주방 조명의 색온도와 배치를 함께 살펴보는 시공 구성 예시입니다.',steps:['기존 조명 위치와 사용 환경 확인','공간별 조명 교체 범위 상담','설치 후 점등과 스위치 동작 확인']},
+    {id:'wiring-check',category:'전기 배선',service:'wiring',image:'electrical-panel',title:'사용 패턴에 맞춘 배선 점검과 정리',scope:'전기 설비 · 배선 점검 구성',text:'차단기와 배선의 상태를 확인하고 필요한 수리 범위를 정리하는 구성 예시입니다.',steps:['불편한 증상과 발생 시점 확인','현장 배선과 분전반 상태 점검','점검 결과에 따른 작업 범위 상담']},
+    {id:'pendant-shop',category:'조명',service:'lighting',image:'pendant-light',title:'공간의 포인트가 되는 조명 설치',scope:'실내 공간 · 포인트 조명 구성',text:'사용 목적에 맞는 전등기구의 위치와 높이를 상담하는 조명 설치 예시입니다.',steps:['조명 제품과 설치 위치 확인','기존 전원 및 설치 조건 확인','고정 상태와 점등 상태 점검']},
+    {id:'fan-home',category:'실링팬',service:'fan',image:'fan-room',title:'생활 공간에 맞는 실링팬 설치',scope:'주거 공간 · 실링팬 설치 구성',text:'천장 높이와 고정 조건, 제품 규격을 먼저 확인하는 실링팬 설치 구성 예시입니다.',steps:['제품 규격과 천장 구조 확인','설치 조건 및 전원 연결 상담','고정 상태와 작동 상태 확인']},
+    {id:'leak-check',category:'전기 배선',service:'wiring',image:'electrical-panel',title:'반복되는 차단기 작동, 원인부터 확인',scope:'전기 설비 · 누전 점검 구성',text:'차단기가 내려가는 증상을 듣고 점검 항목을 정리하는 상담·점검 구성 예시입니다.',steps:['증상과 사용하는 전기기구 확인','현장 점검 후 원인 범위 확인','필요한 수리 및 후속 관리 상담']},
+    {id:'remodel-home',category:'리모델링',service:'remodel',image:'lighting-interior',title:'새로운 공간을 위한 배선과 조명 계획',scope:'주거 공간 · 리모델링 전기 구성',text:'집 전체 리모델링 일정에 맞춰 배선과 조명 설치를 함께 계획하는 예시입니다.',steps:['평면 구성과 사용 목적 상담','배선·스위치·조명 위치 협의','공정에 맞춘 작업 일정 조율']}
+  ];
+  let activeFilter='전체';
+  const quoteLink = service => `#/quote${service ? '?service='+encodeURIComponent(service) : ''}`;
+  const button = (text, href, style='primary') => `<a class="button ${style}" href="${href}">${text}</a>`;
+  function toast(text) { $('#toast').textContent=text; $('#toast').classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),3500); }
+  function header(route) {
+    $('#header').innerHTML=`<div class="container header-inner"><a class="brand" href="#/" aria-label="모든전기(주) 홈"><img src="images/modeun-logo.svg?v=company-20261202" width="360" height="86" alt="모든전기(주)"></a><nav class="desktop-nav" aria-label="주 메뉴">${[['company','회사 소개'],['quote','견적 문의'],['projects','시공 사례']].map(([r,n])=>`<a href="#/${r}" ${r===route?'aria-current="page"':''}>${n}</a>`).join('')}</nav><a class="header-call" href="tel:050895971538" aria-label="전화 상담 0508-9597-1538">${icon('phone')}<span>전화 상담</span></a><button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span></button></div><nav id="mobile-menu" class="mobile-menu" aria-label="모바일 메뉴" hidden><a href="#/company">회사 소개</a><a href="#/quote">견적 문의</a><a href="#/projects">시공 사례</a></nav>`;
   }
   function footer() {
-    $('#footer').innerHTML = `<button type="button" class="top-button" data-top>${icon('up')} TOP</button><div class="footer-body"><div class="container"><div class="footer-columns"><div><a href="${link()}">${photo(catalog.footerLogo || catalog.logo, '모든 전기', 'class="footer-logo"')}</a><div class="footer-download"><select id="catalog-download" aria-label="자료 다운로드"><option value="">카탈로그 선택</option><option value="downloads/product-catalog.csv">제품 목록 — CSV</option></select><button type="button" data-download aria-label="선택한 자료 다운로드">${icon('download')}</button></div><div class="socials"><button type="button" data-panel="language">${icon('globe')} 한국어</button></div></div><div class="footer-links">${menus.map(([name, action, children]) => `<div><h3><a href="${link(action)}">${name}</a></h3>${children.map(([n, a, q]) => `<a href="${link(a, q)}">${n}</a>`).join('')}</div>`).join('')}</div></div><div class="copyright"><span>모든 전기 Reference · 둘러보기용 · 실제 접수 없음</span><span><a href="${link('privacy-policy')}">개인정보 처리 안내</a> · <a href="${link('site-term')}">이용 안내</a></span></div></div></div>`;
+    $('#footer').innerHTML=`<div class="container"><div class="footer-top"><a href="#/" class="footer-brand"><img src="images/modeun-logo-footer.svg?v=company-20261202" alt="모든전기(주)" width="360" height="86"></a><p>고객님이 원하는 요청을<br>함께 해결하는 모든전기입니다.</p><nav aria-label="하단 메뉴"><a href="#/company">회사 소개</a><a href="#/quote">견적 문의</a><a href="#/projects">시공 사례</a></nav></div><div class="footer-bottom"><div><p>모든전기(주) <span>대표 ${company.representative}</span> <span>사업자등록번호 ${company.business}</span></p><p>${company.address} <span><a href="tel:050895971538">${company.phone}</a></span> <span><a href="mailto:${company.email}">${company.email}</a></span></p><small>© ${new Date().getFullYear()} MODEN ELECTRIC. All rights reserved.</small></div><button type="button" class="text-button" data-privacy>개인정보 안내</button></div></div>`;
   }
-  function closePanel() { $('#header-panel').hidden = true; $('#header-panel').dataset.panel = ''; $$('[data-panel]').forEach(b => b.setAttribute('aria-expanded', 'false')); }
-  function togglePanel(type) {
-    const panel = $('#header-panel'); const wasOpen = !panel.hidden && panel.dataset.panel === type; closePanel(); if (wasOpen) return;
-    panel.hidden = false; panel.dataset.panel = type; $$(`[data-panel="${type}"]`).forEach(b => b.setAttribute('aria-expanded', 'true'));
-    if (type === 'search') { panel.innerHTML = `<form class="panel-search search-form" role="search"><input name="searchkey" placeholder="품번 또는 제품명을 입력하세요" aria-label="제품 키워드"><button class="button">${icon('search')}검색</button></form>`; $('input', panel).focus(); }
-    if (type === 'menu') panel.innerHTML = `<nav class="panel-links" aria-label="전체 메뉴">${menus.map(([name, action]) => `<a href="${link(action)}"><strong>${name}</strong></a>`).join('')}${catalog.categories.map(c => `<a href="${link('products2', { fid: c.id })}">${esc(c.name)}</a>`).join('')}</nav>`;
-    if (type === 'member') panel.innerHTML = `<nav class="panel-links"><a href="${link('registered')}">${session.member ? esc(session.member.name) + ' 님' : '로그인 / 회원가입'}</a><a href="${link('profile')}">개인정보 수정</a><a href="${link('inquiry-record')}">견적 / 샘플 기록</a><a href="${link('contact-record')}">문의 기록</a>${session.member?.isAdmin ? `<a href="${link('admin')}">관리자</a>` : ''}${session.member ? '<button type="button" class="text-link" data-logout>로그아웃</button>' : ''}</nav>`;
-    if (type === 'language') panel.innerHTML = `<div class="narrow container"><h2>Language</h2><p>현재 제공 언어: <strong>한국어</strong></p><button type="button" class="button" data-close-panel>한국어로 계속 보기</button></div>`;
+  function servicesSection() {
+    return `<section class="section services-section"><div class="container"><div class="section-head"><div><p class="eyebrow">OUR SERVICES</p><h2>전기가 필요한 모든 순간,<br>모든전기가 함께합니다.</h2></div><p class="section-description">작은 수리부터 새로운 설치까지.<br>지금 필요한 작업을 선택해 상담해 주세요.</p></div><div class="services-grid">${services.map((s,i)=>`<a class="service-card" href="${quoteLink(s.id)}"><div class="service-icon">${icon(s.icon)}</div><small>SERVICE 0${i+1}</small><h3>${s.name}</h3><p>${s.text}</p><span>${s.tags}</span><b>이 작업으로 문의</b></a>`).join('')}</div></div></section>`;
   }
-  function crumbs(items = []) { return `<div class="container"><nav class="breadcrumb" aria-label="현재 위치"><span><a href="${link()}">홈</a></span>${items.map(([name, href]) => `<span>${href ? `<a href="${href}">${esc(name)}</a>` : esc(name)}</span>`).join('')}</nav></div>`; }
-  function shell(title, content, items = [[title]], intro = '', narrow = false) { document.title = `${title} | 모든 전기`; return `${crumbs(items)}<section class="page"><div class="container ${narrow ? 'narrow' : ''}"><h1 class="page-title">${esc(title)}</h1>${intro ? `<p class="page-intro">${esc(intro)}</p>` : ''}${content}</div></section>`; }
-  function familyCard(c) { return `<div class="family-cell"><a class="family-card" href="${link('products2', { fid: c.id })}"><h2>${esc(c.name)}</h2><div class="family-image">${photo(c.image, c.name)}</div></a></div>`; }
-  function seriesCard(s) { return `<a class="series-card" href="${seriesUrl(s)}">${photo(s.image, s.name)}<h3>${esc(s.name)}</h3></a>`; }
-  function empty(title, message = '', href = link('products1'), label = '제품 둘러보기') { return `<div class="empty-state"><h2>${esc(title)}</h2>${message ? `<p>${esc(message)}</p>` : ''}<a class="button" href="${href}">${esc(label)} ${icon('arrow')}</a></div>`; }
-  function familyCrumbs(c, sub, s) { return [['제품정보', link('products1')], ...(c ? [[c.name, link('products2', { fid: c.id })]] : []), ...(sub ? [[sub.name, link('products3', { fid: c?.id || sub.categoryId, sid: sub.id })]] : []), ...(s ? [[s.name, seriesUrl(s)]] : [])]; }
-  function renderHome() {
-    document.title = '모든 전기 | 케이블 관리 전문가';
-    const hero = catalog.homeImages.slice(0, 8); heroIndex = 0;
-    const newest = catalog.series.filter(s => [790, 792, 765].includes(s.id));
-    const featured = [...newest, ...catalog.series.filter(s => !newest.includes(s))].slice(0, 3);
-    const application = catalog.homeImages.find(im => /Control Panel Assembly/i.test(im.alt)) || hero[0];
-    $('#main').innerHTML = `<section class="hero" data-slide="0" aria-label="모든 전기 메인 배너"><a href="${link('products1')}" id="hero-link"><picture><source id="hero-mobile" media="(max-width:480px)" srcset="${esc(hero[1]?.image || hero[0]?.image)}"><img id="hero-image" src="${esc(hero[0]?.image)}" alt="모든 전기 케이블 관리 제품" fetchpriority="high"></picture><div class="hero-brand"><strong>모든 전기</strong><span>전기와 배선의 모든 것</span><p>케이블 관리의 새로운 기준.</p></div></a><button type="button" class="hero-arrow prev" data-hero-step="-1" aria-label="이전 배너">‹</button><button type="button" class="hero-arrow next" data-hero-step="1" aria-label="다음 배너">›</button><div class="hero-dots">${[0, 1, 2, 3].map(i => `<button type="button" data-hero-index="${i}" class="${i === 0 ? 'active' : ''}" aria-label="배너 ${i + 1}"></button>`).join('')}</div><div class="hero-caption"><strong>모든 전기</strong> 전기와 배선의 모든 것.<br>케이블 관리의 새로운 기준.</div></section>
-      <section class="section home-family"><div class="container"><h2 class="section-title">주요 제품</h2><div class="carousel"><div class="carousel-track">${catalog.categories.map(familyCard).join('')}</div></div><div class="center"><a class="pill" href="${link('products1')}">전체 제품 보기 ${icon('arrow')}</a></div></div></section>
-      <section class="section"><div class="container"><h2 class="section-title">신제품 개발</h2>${photo(catalog.homeImages[27]?.image, '모든 전기 신제품 개발', 'class="development-image"')}</div></section>
-      <section class="section soft"><div class="container"><h2 class="section-title">신제품</h2><div class="new-grid">${featured.map(s => `<a class="new-card" href="${seriesUrl(s)}">${photo(s.image, s.name)}<div class="body"><h3>${esc(s.name)}</h3><p>${esc(category(s.categoryId)?.name)}</p></div><div class="stripe">제품정보 ${icon('arrow')}</div></a>`).join('')}</div></div></section>
-      <section class="section"><div class="container application"><div><h2 class="section-title">산업 응용</h2><h3>전기와 배선의 모든 것</h3><p>다양한 제품과 규격으로 배선 정리와 케이블 보호를 지원합니다.</p><a class="pill" href="${link('products1')}">솔루션 살펴보기 ${icon('arrow')}</a></div>${photo(application?.image, '케이블 관리 솔루션')}</div></section>
-      <section class="section soft"><div class="container"><h2 class="section-title">모든 전기 소개</h2><div class="value-grid">${[['01', '다양한 제품', '용도에 맞는 배선 자재'], ['02', '제품 규격', '비교하기 편리한 제품 정보'], ['03', '고객 서비스', '견적과 샘플을 한곳에서']].map(([n, t, d]) => `<div class="value-item"><div class="value-icon">${n}</div><div><h3>${t}</h3><p>${d}</p></div></div>`).join('')}</div></div></section>`;
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) heroTimer = setInterval(() => moveHero(1), 5000);
+  function caseCard(c) {return `<button type="button" class="project-card" data-case="${c.id}"><div class="project-image">${photo(c.image,c.title+' — 시공 구성 예시','loading="lazy"')}<span class="sample-tag">시공 예시</span><span class="image-plus" aria-hidden="true">+</span></div><div class="project-text"><span class="category-label">${c.category}</span><h3>${c.title}</h3><p>${c.scope}</p></div></button>`;}
+  function cta() {return `<section class="contact-band"><div class="container"><div><p class="eyebrow">LET’S TALK</p><h2>어떤 전기 문제가 있으신가요?</h2><p>말로 설명하기 어려운 증상도 편하게 상담해 주세요.</p></div><div>${button('무료 방문 견적 문의','#/quote','white')}<a class="band-phone" href="tel:050895971538">${icon('phone')}${company.phone}</a></div></div></section>`;}
+  function home() {
+    return `<section class="home-hero"><div class="hero-copy"><span class="availability"><i class="live-dot"></i>24시간 상담 · 연중무휴</span><p class="eyebrow">MODEN ELECTRIC · PYEONGTAEK</p><h1>일상의 전기,<br>모든 순간 <em>든든하게.</em></h1><p class="hero-description">전기 수리부터 조명, 배선, 실링팬 설치까지.<br>불편했던 전기 문제, 모든전기와 상의하세요.</p><div class="hero-actions">${button('무료 방문 견적 문의','#/quote')}${button('시공 사례 살펴보기','#/projects','outline')}</div><div class="hero-contact">${icon('phone')}<a href="tel:050895971538">${company.phone}</a><span>평택 세교동 기반 전기 시공·수리</span></div></div><div class="hero-visual">${photo('lighting-interior','실내 조명과 주거 공간의 분위기를 보여주는 참고 이미지','fetchpriority="high"')}<span class="photo-caption">공간 이미지 · 실제 시공 현장 아님</span><div class="hero-note">작은 불편부터<br><strong>공간의 새로운 시작까지.</strong><span>REPAIR · LIGHTING · ELECTRICAL WORK</span></div></div></section><div class="promise-strip"><div class="container"><span>${icon('clock')}24시간 출장 상담</span><span>${icon('pin')}무료 방문 견적</span><span>${icon('bolt')}수리부터 설치까지</span></div></div><section class="intro-section"><div class="container intro-grid"><p class="eyebrow">ABOUT MODEN</p><div><h2>고객님이 원하시는 요청을<br>이루어드릴 수 있는 모든전기입니다.</h2><p>전열·전등기구 교체와 신설, 누전 문제 해결, 조명과 배선 설치.<br>집과 일터에서 마주하는 전기 문제를 함께 살피고 필요한 작업을 상담합니다.</p><a class="text-link" href="#/company">모든전기 알아보기</a></div></div></section>${servicesSection()}<section class="section"><div class="container"><div class="section-head"><div><p class="eyebrow">PROJECTS</p><h2>공간에 맞는 시공,<br>이렇게 함께합니다.</h2></div><a class="text-link" href="#/projects">시공 사례 전체 보기</a></div><p class="sample-notice">아래는 상담을 돕기 위한 목업 사례입니다. 사진과 내용은 실제 시공 실적이 아닙니다.</p><div class="projects-grid">${cases.slice(0,3).map(caseCard).join('')}</div></div></section><section class="section process-section"><div class="container"><div class="section-head"><div><p class="eyebrow">HOW WE WORK</p><h2>문의부터 시공까지,<br>차근차근 함께.</h2></div><p class="section-description">작업 범위와 일정은 현장 상태를 확인하고<br>상담을 통해 결정합니다.</p></div><ol class="process-list">${[['01','문의·상담','증상과 필요한 작업, 시공 지역을 알려주세요.'],['02','방문·견적','일정을 협의한 뒤 현장을 살피고 무료로 견적을 안내합니다.'],['03','시공 진행','작업 내용과 비용을 확인한 후 일정을 조율합니다.'],['04','작동 확인','설치·수리 후 작동 상태와 사용 시 참고할 점을 확인합니다.']].map(([n,t,d])=>`<li><span>${n}</span><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol></div></section>${cta()}`;
   }
-  function moveHero(step, exact) { if (!$('#hero-image')) return; heroIndex = exact ?? (heroIndex + step + 4) % 4; const items = catalog.homeImages; $('.hero').dataset.slide = String(heroIndex); $('#hero-image').src = items[heroIndex * 2]?.image || items[0]?.image; $('#hero-mobile').srcset = items[heroIndex * 2 + 1]?.image || items[0]?.image; $$('[data-hero-index]').forEach((b, i) => b.classList.toggle('active', i === heroIndex)); }
-  function renderFamilies() { $('#main').innerHTML = shell('모든 전기 전체 제품', `<div class="family-grid">${catalog.categories.map(familyCard).join('')}</div>`, [['제품정보']], '제품 소개 텍스트 블록'); }
-  function filters(c, subid = 0, keyword = '') { return `<div class="filter-box"><button class="filter-toggle" type="button" data-filter-toggle aria-expanded="false">검색 펼치기 +</button><form class="filter-form" id="category-filter" hidden><input type="hidden" name="fid" value="${c.id}"><label>제품 분류<select name="sid"><option value="">전체</option>${catalog.subcategories.filter(s => s.categoryId === c.id).map(s => `<option value="${s.id}" ${s.id === Number(subid) ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label><label>키워드<input name="keyword" value="${esc(keyword)}" placeholder="시리즈 또는 품번"></label><button class="button">${icon('search')}검색</button></form></div>`; }
-  function renderCategory(q) {
-    const c = category(q.get('fid')); if (!c) { $('#main').innerHTML = shell('제품정보', empty('제품 분류를 찾을 수 없습니다.')); return; }
-    const sid = Number(q.get('sid') || 0), keyword = (q.get('keyword') || '').trim().toLowerCase();
-    let relevant = catalog.series.filter(s => s.categoryId === c.id && (!sid || s.subcategoryId === sid) && (!keyword || `${s.name} ${s.description}`.toLowerCase().includes(keyword)));
-    const sub = subcategory(sid);
-    let groups = catalog.subcategories.filter(s => s.categoryId === c.id && (!sid || s.id === sid));
-    const ungrouped = [...new Set(relevant.map(s => s.subcategoryId))].filter(id => !groups.some(s => s.id === id));
-    groups = [...groups, ...ungrouped.map(id => ({ id, name: '제품 시리즈', summary: '' }))];
-    let content = `<h1 class="category-head">${esc(sub?.name || c.name)}</h1><p class="category-summary">${esc(sub?.summary || c.summary)}</p>${filters(c, sid, keyword)}`;
-    if (sid) content += `<div class="series-grid">${relevant.map(seriesCard).join('')}</div>`;
-    else content += groups.map(g => { const list = relevant.filter(s => s.subcategoryId === g.id); if (!list.length) return ''; return `<section class="sub-row"><div class="sub-info"><h2><a href="${link('products3', { fid: c.id, sid: g.id })}">${esc(g.name)}</a></h2><p>${esc(g.summary)}</p><a class="text-link" href="${link('products3', { fid: c.id, sid: g.id })}">제품 더보기 →</a></div><div class="series-track">${list.map(seriesCard).join('')}</div></section>`; }).join('');
-    if (!relevant.length) content += empty('검색 조건에 맞는 제품이 없습니다.', '다른 검색어나 분류로 다시 찾아보세요.', link('products2', { fid: c.id }), '검색 초기화');
-    document.title = `${sub?.name || c.name} | 모든 전기`; $('#main').innerHTML = `${crumbs(familyCrumbs(c, sub))}<section class="page"><div class="container">${content}</div></section>`;
+  function pageHead(english,title,description) {return `<section class="page-heading"><div class="container"><p class="eyebrow">${english}</p><h1>${title}</h1><p>${description}</p></div></section>`;}
+  function about() {
+    return `${pageHead('ABOUT US','고객의 일상에,<br>든든한 전기를 더합니다.','평택 세교동에서 전기 수리·설치·조명 시공을 상담하는 모든전기(주)입니다.')}<section class="section company-story"><div class="container story-grid"><div class="story-image">${photo('electrical-panel','전기 배선과 분전반 구성 참고 이미지')}<span class="photo-caption">전기 설비 참고 이미지</span></div><div><span class="availability"><i class="live-dot"></i>24시간 영업 · 연중무휴</span><h2>모든 전기 문제,<br>먼저 이야기를 듣겠습니다.</h2><p>“고객님이 원하시는 요청을 모두 이루어드릴 수 있는 모든전기입니다.”</p><p>전기 배선과 조명 수리, 전열·전등기구 교체 및 신설, 누전 문제 해결부터 환풍기와 실링팬 설치, 집 전체 리모델링 전기 시공까지 상담합니다.</p><p>증상과 현장 조건을 확인하고, 필요한 작업과 견적을 함께 안내하겠습니다.</p>${button('견적 문의하기','#/quote')}</div></div></section>${servicesSection()}<section class="section company-info"><div class="container"><div class="section-head"><div><p class="eyebrow">COMPANY INFORMATION</p><h2>모든전기를 소개합니다.</h2></div></div><div class="company-info-grid"><dl class="info-table"><div><dt>기업명</dt><dd>모든전기(주)</dd></div><div><dt>사업자등록 상호</dt><dd>모든전기</dd></div><div><dt>대표자</dt><dd>${company.representative}</dd></div><div><dt>사업자등록번호</dt><dd>${company.business}</dd></div><div><dt>소재지</dt><dd>${company.address}</dd></div><div><dt>상담 시간</dt><dd>24시간 · 연중무휴</dd></div></dl><div class="contact-info-card"><span class="round-icon">${icon('phone')}</span><h3>편하신 방법으로 연락 주세요.</h3><a class="large-phone" href="tel:050895971538">${company.phone}</a><div><span>담당자 연락처</span><a href="tel:01084338164">${company.mobile}</a></div><div><span>이메일</span><a href="mailto:${company.email}">${company.email}</a></div><p>출장 가능 지역과 방문 일정은 전화 또는 이메일로 확인해 주세요.</p></div></div></div></section>${cta()}`;
   }
-  function gallery(s) { const images = [...new Set(s.gallery?.length ? s.gallery : [s.image])]; return `<div class="gallery"><button type="button" class="main-photo" data-zoom><img id="main-product-image" src="${esc(images[0] || 'images/placeholder.svg')}" alt="${esc(s.name)}"></button><div class="thumbs">${images.map((im, i) => `<button type="button" data-photo="${esc(im)}" class="${i ? '' : 'active'}" aria-label="제품 사진 ${i + 1}">${photo(im, s.name)}</button>`).join('')}</div></div>`; }
-  function productTable(items) {
-    if (!items.length) return empty('등록된 규격이 없습니다.', '필요한 규격은 문의 양식으로 요청해 주세요.', link('contact'), '제품 문의');
-    const keys = [...new Set(items.flatMap(p => Object.keys(p.attributes)))];
-    return `<div class="table-wrap"><table class="product-table"><thead><tr><th scope="col">모델</th>${keys.map(k => `<th scope="col">${esc(k)}</th>`).join('')}<th scope="col">샘플 요청</th><th scope="col">견적 요청</th></tr></thead><tbody>${items.map(p => `<tr data-spec-row="${esc(p.code.toLowerCase())}"><td class="code"><a href="${productUrl(p)}">${esc(p.code)}</a></td>${keys.map(k => `<td>${esc(p.attributes[k] || '—')}</td>`).join('')}<td><button type="button" class="button small outline" data-add="${p.id}" data-kind="sample">샘플 요청</button></td><td><button type="button" class="button small" data-add="${p.id}" data-kind="quote">견적에 추가</button></td></tr>`).join('')}</tbody></table></div>`;
+  function projects() {
+    return `${pageHead('PROJECTS','공간을 바꾸는 전기,<br>시공 사례로 살펴보세요.','전기 배선부터 조명·실링팬까지, 필요한 작업의 구성을 확인해 보세요.')}<section class="section projects-page"><div class="container"><div class="notice-box">${icon('shield')}<div><strong>현재 등록된 사례는 모두 목업 데이터입니다.</strong><p>실제 시공 장소·사진·실적이 아닌 작업 구성 예시입니다. 실제 시공 자료가 준비되면 교체할 예정입니다.</p></div></div><div class="filter-row" role="group" aria-label="시공 사례 분류">${['전체','전기 배선','조명','실링팬','리모델링'].map(f=>`<button type="button" data-filter="${f}" aria-pressed="${f===activeFilter}">${f}</button>`).join('')}<span id="case-count">총 ${cases.length}개의 예시</span></div><div class="projects-grid" id="case-grid">${cases.map(caseCard).join('')}</div></div></section>${cta()}`;
   }
-  function renderSeries(q) {
-    const s = series(q.get('cid')); if (!s) { $('#main').innerHTML = shell('제품정보', empty('시리즈를 찾을 수 없습니다.')); return; }
-    const c = category(s.categoryId), sub = subcategory(s.subcategoryId), items = catalog.products.filter(p => p.seriesId === s.id);
-    const content = `<div class="gallery-layout">${gallery(s)}<div class="product-copy"><h1>${esc(s.name)}</h1><p>${esc(s.description)}</p><p>${esc(c?.name)} · ${esc(sub?.name || '제품 시리즈')}</p><p>제품의 규격을 비교하고 필요한 품목을 견적 또는 샘플 목록에 추가하세요.</p><div class="detail-links"><a href="#specifications">규격표 보기 ${icon('arrow')}</a><a href="downloads/product-catalog.csv" download>${icon('download')}제품 목록</a></div></div></div><div class="table-tools" id="specifications"><h2>제품 규격 <span class="muted">${items.length}개 모델</span></h2><input type="search" id="spec-search" placeholder="표에서 품번 찾기" aria-label="규격표 품번 검색"></div>${productTable(items)}<section class="section"><h2 class="category-head">관련 제품</h2><div class="series-track">${catalog.series.filter(other => other.categoryId === s.categoryId && other.id !== s.id).slice(0, 8).map(seriesCard).join('')}</div></section>`;
-    document.title = `${s.name} | 모든 전기`; $('#main').innerHTML = `${crumbs(familyCrumbs(c, sub, s))}<section class="page"><div class="container">${content}</div></section>`;
+  function quote(service) {
+    return `${pageHead('CONTACT & QUOTATION','필요한 전기 작업,<br>편하게 말씀해 주세요.','무료 방문 견적 · 24시간 출장 상담 · 연중무휴')}<section class="section quote-section"><div class="container quote-grid"><aside class="quote-aside"><p class="eyebrow">TALK TO US</p><h2>전화가 가장 빠릅니다.</h2><p>증상과 시공 지역을 알려주시면<br>상담과 방문 일정을 안내하겠습니다.</p><a class="quote-phone" href="tel:050895971538">${icon('phone')}${company.phone}</a><div class="contact-lines"><p>담당자 연락처 <a href="tel:01084338164">${company.mobile}</a></p><p>이메일 <a href="mailto:${company.email}">${company.email}</a></p><p>소재지 <span>${company.address}</span></p></div><div class="quote-tips"><h3>문의 전, 이 내용을 준비해 주세요.</h3><ul><li>어떤 증상이 언제부터 생겼는지</li><li>설치할 제품과 필요한 작업</li><li>방문할 지역과 희망 일정</li></ul><p>제품 사진이나 현장 사진이 있다면 이메일에 직접 첨부해 주세요.</p></div></aside><div class="quote-form-wrap"><div class="form-heading"><h2>견적 문의 내용 작성</h2><p>작성 후 이메일로 문의하거나 내용을 복사해 전달할 수 있습니다.</p></div><form id="quote-form"><fieldset class="service-choices"><legend>어떤 작업이 필요하신가요? <span>필수</span></legend><div>${[...services,{id:'other',name:'기타 전기 상담'}].map((s,i)=>`<label><input type="radio" name="service" value="${s.id}" ${s.id===service||(!service&&i===0)?'checked':''} required><span>${s.name}</span></label>`).join('')}</div></fieldset><div class="form-grid"><label>성함 <span>필수</span><input name="name" autocomplete="name" placeholder="성함을 입력해 주세요" maxlength="60" required></label><label>연락처 <span>필수</span><input name="phone" type="tel" autocomplete="tel" placeholder="010-0000-0000" maxlength="24" required></label><label>시공 지역 <span>필수</span><input name="region" placeholder="예: 평택시 세교동" maxlength="100" required></label><label>희망 일정 <small>선택</small><input name="schedule" placeholder="예: 평일 오후, 일정 협의" maxlength="100"></label><label class="full">상세 문의 <span>필수</span><textarea name="message" rows="5" placeholder="증상, 설치할 제품, 필요한 작업 등을 알려주세요." maxlength="2000" required></textarea></label></div><div class="form-privacy"><p>입력 내용은 사이트 서버에 저장되지 않습니다. 이메일 버튼을 누르면 내용이 메일 앱에 전달되며, <strong>메일 앱에서 직접 보내야 문의가 발송됩니다.</strong></p><button class="text-button" type="button" data-privacy>문의 정보 이용 안내</button></div><div class="form-actions"><button class="button outline" type="button" data-copy-quote>${icon('copy')}문의 내용 복사</button><button class="button primary" type="submit">${icon('mail')}이메일로 문의</button></div><p id="form-status" class="form-status" role="status" aria-live="polite"></p><div id="copy-fallback" hidden><label>아래 내용을 선택해 직접 복사할 수 있습니다.<textarea id="quote-preview" rows="8" readonly></textarea></label></div></form></div></div></section><section class="section faq-section"><div class="container faq-grid"><div><p class="eyebrow">FAQ</p><h2>문의 전에<br>자주 묻는 질문.</h2></div><div>${[['방문 견적은 무료인가요?','무료 방문 견적이 가능합니다. 방문 가능 지역과 일정, 작업 범위는 상담 시 확인해 주세요.'],['야간이나 주말에도 문의할 수 있나요?','24시간·연중무휴로 상담합니다. 실제 출장 가능 시간과 일정은 전화로 협의해 주세요.'],['정확한 시공 비용을 미리 알 수 있나요?','현장 상태, 설치할 제품과 작업 범위에 따라 달라집니다. 증상을 알려주시면 상담 후 방문 견적을 안내합니다.'],['문의 내용을 작성하면 바로 접수되나요?','이 페이지에서는 문의를 자동 접수하지 않습니다. 작성한 내용을 복사해 전달하거나, 이메일 버튼으로 메일 앱을 열고 직접 발송해 주세요.']].map(([q,a])=>`<details><summary>${q}<span aria-hidden="true">+</span></summary><p>${a}</p></details>`).join('')}</div></div></section>`;
   }
-  function renderProduct(q) {
-    const p = product(q.get('id')); if (!p) { $('#main').innerHTML = shell('제품정보', empty('제품을 찾을 수 없습니다.')); return; }
-    const s = series(p.seriesId), c = category(p.categoryId), sub = subcategory(p.subcategoryId);
-    document.title = `${p.name} | 모든 전기`;
-    $('#main').innerHTML = `${crumbs([...familyCrumbs(c, sub, s), [p.code]])}<section class="page"><div class="container"><div class="gallery-layout">${gallery({ ...s, name: p.name, image: p.image, gallery: [p.image, ...(s?.gallery || [])] })}<div class="product-copy"><h1>${esc(p.name)}</h1><p><strong>모델 : ${esc(p.code)}</strong></p><p>${esc(p.description || `${c?.name || ''} 제품입니다. 아래 규격을 확인하고 용도에 맞는 제품을 선택하세요.`)}</p><div class="action-group"><button type="button" class="button green" data-add="${p.id}" data-kind="sample">샘플 요청</button><button type="button" class="button" data-add="${p.id}" data-kind="quote">${icon('cart')} 견적에 추가</button></div><div class="detail-links"><a href="downloads/product-catalog.csv" download>${icon('download')}제품 목록</a><a href="#specifications">규격 정보</a><button type="button" data-print>인쇄</button><button type="button" data-copy-link>링크 복사</button></div></div></div><nav class="spec-tabs"><a href="#specifications">제품 규격</a><a href="#related-products">관련 제품</a></nav><dl class="spec-list" id="specifications">${Object.entries({ '모델': p.code, ...p.attributes }).map(([k, v]) => `<div class="spec-pair"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><section class="section" id="related-products"><h2 class="category-head">관련 제품</h2><div class="series-track">${catalog.series.filter(other => other.categoryId === p.categoryId && other.id !== p.seriesId).slice(0, 8).map(seriesCard).join('')}</div></section></div></section>`;
+  function render() {
+    const hash=location.hash.slice(1)||'/'; const [path,query]=hash.split('?'); const route=path.replace(/^\//,'').replace(/\/$/,'');
+    const current=['','company','quote','projects'].includes(route)?route:'';
+    for (const d of document.querySelectorAll('dialog[open]')) d.close();
+    activeFilter='전체'; header(current); footer();
+    const titles={company:'회사 소개',quote:'견적 문의',projects:'시공 사례'};
+    document.title=`${titles[current]||'평택 전기 수리·조명 시공'} | 모든전기(주)`;
+    const requested=new URLSearchParams(query).get('service');const service=[...services.map(s=>s.id),'other'].includes(requested)?requested:null;
+    $('#main').innerHTML=current==='company'?about():current==='quote'?quote(service):current==='projects'?projects():home();
+    window.scrollTo({top:0,behavior:'instant'});$('#main').focus({preventScroll:true});
   }
-  function renderSearch(q) {
-    const term = (q.get('searchkey') || '').trim(), needle = term.toLowerCase(), page = Math.max(1, Number(q.get('p') || 1));
-    const products = term ? catalog.products.filter(p => `${p.code} ${p.name} ${category(p.categoryId)?.name || ''} ${Object.values(p.attributes).join(' ')}`.toLowerCase().includes(needle)) : [];
-    const foundSeries = term ? catalog.series.filter(s => `${s.name} ${category(s.categoryId)?.name || ''}`.toLowerCase().includes(needle)) : [];
-    const results = [...products.map(p => ({ title: p.name, description: p.code, image: p.image, href: productUrl(p) })), ...foundSeries.map(s => ({ title: s.name, description: category(s.categoryId)?.name, image: s.image, href: seriesUrl(s) }))];
-    const pages = Math.ceil(results.length / 20); const current = Math.min(page, pages || 1);
-    $('#main').innerHTML = shell('검색', `<div class="search-results"><form class="panel-search search-form"><input type="search" name="searchkey" value="${esc(term)}" placeholder="품번 또는 제품명" aria-label="검색어"><button class="button">${icon('search')}검색</button></form><p class="table-tools">키워드 <strong>${esc(term || '—')}</strong><span>${results.length}개 결과</span></p>${results.length ? results.slice((current - 1) * 20, current * 20).map(r => `<a class="search-result" href="${r.href}">${photo(r.image, r.title)}<div><h2>${esc(r.title)}</h2><p class="muted">${esc(r.description)}</p></div><span class="result-arrow">${icon('arrow')}</span></a>`).join('') : empty(term ? '검색 결과가 없습니다.' : '검색어를 입력해 주세요.', '품번, 제품명 또는 제품 분류로 검색할 수 있습니다.')}<nav class="pagination" aria-label="검색 결과 페이지">${Array.from({ length: Math.min(pages, 20) }, (_, i) => `<a href="${link('search', { searchkey: term, p: i + 1 })}" ${current === i + 1 ? 'class="active" aria-current="page"' : ''}>${i + 1}</a>`).join('')}</nav></div>`);
+  function showCase(id) {
+    const c=cases.find(x=>x.id===id); if(!c)return;
+    $('#case-dialog').innerHTML=`<button class="dialog-close" type="button" data-close-dialog aria-label="시공 사례 닫기">×</button>${photo(c.image,c.title+' — 참고 이미지')}<div class="case-detail"><span class="category-label">${c.category} · 목업 사례</span><h2 id="case-dialog-title">${c.title}</h2><p>${c.text}</p><h3>작업 구성 예시</h3><ul>${c.steps.map(s=>`<li>${icon('check')}${s}</li>`).join('')}</ul><p class="sample-notice">실제 시공 실적이 아닙니다. 현장 조건에 따라 작업 내용은 달라집니다.</p>${button('이 작업으로 견적 문의',quoteLink(c.service))}</div>`;
+    $('#case-dialog').showModal();
   }
-  const field = (name, label, value = '', type = 'text', required = true, autocomplete = '') => `<label>${esc(label)}${required ? ' *' : ''}<input type="${type}" name="${name}" value="${esc(value)}" ${required ? 'required' : ''} maxlength="${type === 'email' ? 254 : type === 'password' ? 200 : 200}" ${type === 'password' ? 'minlength="8"' : ''} ${autocomplete ? `autocomplete="${autocomplete}"` : ''}></label>`;
-  function memberNav(active) { return `<nav class="section-nav"><a class="${active === 'profile' ? 'active' : ''}" href="${link('profile')}">개인정보 수정</a><a class="${active === 'inquiry-record' ? 'active' : ''}" href="${link('inquiry-record')}">견적 / 샘플 기록</a><a class="${active === 'contact-record' ? 'active' : ''}" href="${link('contact-record')}">문의 기록</a>${session.member?.isAdmin ? `<a href="${link('admin')}">관리자</a>` : ''}${session.member ? '<button type="button" data-logout>로그아웃</button>' : ''}</nav>`; }
-  function renderAccount(q, message = '') {
-    if (session.member) { navigate(link('profile'), true); return; }
-    $('#main').innerHTML = shell('회원센터', `${message ? `<p class="page-intro">${esc(message)}</p>` : ''}<div class="account-columns"><form id="login-form" class="form-card"><h2>로그인</h2><div class="form-grid">${field('email', '이메일', '', 'email', true, 'username')}${field('password', '비밀번호', '', 'password', true, 'current-password')}<label class="check-row"><input type="checkbox" name="remember">로그인 상태 유지</label></div><div class="form-actions"><button class="button">로그인</button></div><p class="muted center">테스트 계정은 프로젝트의 실행 안내서를 확인하세요.</p></form><form id="register-form" class="form-card"><h2>회원가입</h2><div class="form-grid">${field('email', '이메일', '', 'email', true, 'email')}${field('password', '비밀번호 (8자 이상)', '', 'password', true, 'new-password')}${field('company', '회사명', '', 'text', true, 'organization')}${field('name', '이름', '', 'text', true, 'name')}${field('phone', '전화', '', 'tel', false, 'tel')}<label class="check-row"><input type="checkbox" required>입력 정보 저장에 동의합니다. <a class="text-link" href="${link('privacy-policy')}">개인정보 처리 안내</a></label></div><div class="form-actions"><button class="button green">회원가입</button></div></form></div>`, [['회원센터']]);
+  function quoteText(form) {
+    const d=new FormData(form); const service=services.find(s=>s.id===d.get('service'))?.name || '기타 전기 상담';
+    return `[모든전기 견적 문의]\n\n작업: ${service}\n성함: ${d.get('name').trim()}\n연락처: ${d.get('phone').trim()}\n시공 지역: ${d.get('region').trim()}\n희망 일정: ${d.get('schedule').trim()||'일정 협의'}\n\n문의 내용\n${d.get('message').trim()}`;
   }
-  function renderProfile(q) {
-    if (!session.member) return renderAccount(q, '회원정보와 기록은 로그인 후 확인할 수 있습니다.');
-    const m = session.member;
-    $('#main').innerHTML = shell('회원센터', `${memberNav('profile')}<div class="profile-box"><form id="profile-form" class="form-card"><h2>개인정보 수정</h2><p class="muted">${esc(m.email)}</p><div class="form-grid">${field('name', '이름', m.name)}${field('company', '회사명', m.company)}${field('phone', '전화', m.phone, 'tel', false)}</div><div class="form-actions"><button class="button">변경 내용 저장</button></div></form></div>`);
+  function validQuote(form) {
+    if(!form.reportValidity())return false;
+    for(const name of ['name','region','message']) { const el=form.elements.namedItem(name); el.setCustomValidity(el.value.trim()?'':'내용을 입력해 주세요.'); if(!el.reportValidity())return false; }
+    const phone=form.elements.namedItem('phone'); phone.setCustomValidity(/^[+0-9 ()\-.]{8,24}$/.test(phone.value.trim()) && phone.value.replace(/\D/g,'').length>=8 ? '' : '연락 가능한 전화번호를 입력해 주세요.');
+    return phone.reportValidity();
   }
-  function requestFields(m = {}) { return `${field('company', '회사명', m.company || '')}${field('name', '이름', m.name || '')}${field('email', '이메일', m.email || '', 'email')}${field('phone', '전화', m.phone || '', 'tel', false)}<label class="full">문의 내용<textarea name="message" maxlength="5000" rows="5" placeholder="필요한 수량, 용도와 요청 사항을 적어주세요."></textarea></label>`; }
-  async function renderCart() {
-    await refreshCart(); let content = '<p class="pages-notice">둘러보기용 목록입니다. 이 브라우저에만 저장되며 실제 견적·샘플 요청은 발송되지 않습니다.</p>';
-    for (const [kind,title] of [['quote','견적 목록'],['sample','샘플 목록']]) {
-      const list = cart.filter(i => i.kind === kind);
-      content += `<section class="cart-section"><h2>${title} <span class="muted">${list.length}개 품목</span></h2>${list.length ? list.map(i => `<div class="cart-row">${photo(i.product.image,i.product.name)}<div><h3><a href="${productUrl(i.product)}">${esc(i.product.code)}</a></h3><span class="muted">${esc(i.product.name)}</span></div><label><span class="muted">수량</span><input type="number" value="${i.quantity}" min="1" max="999999" step="1" data-quantity="${i.productId}" data-kind="${kind}" aria-label="${esc(i.product.code)} 수량"></label><button type="button" class="button small danger remove-item" data-remove="${i.productId}" data-kind="${kind}">삭제</button></div>`).join('') : '<p class="muted">담긴 품목이 없습니다.</p>'}</section>`;
-    }
-    content += cart.length ? `<div class="form-actions"><a class="button outline" href="${link('products1')}">제품 더 담기</a><button type="button" class="button" data-export-cart>목록을 파일로 저장</button></div>` : empty('견적 / 샘플 목록이 비어 있습니다.','제품 규격표 또는 상세 화면에서 필요한 품목을 담아주세요.');
-    $('#main').innerHTML = shell('견적 / 샘플',content);
-  }
-  function renderStaticNotice(title='회원 서비스') {
-    $('#main').innerHTML = shell(title,empty('현재는 둘러보기용 사이트입니다.','회원가입·로그인·관리자·문의 서버 접수는 제공하지 않습니다. 제품 검색과 목록 담기·파일 저장을 이용할 수 있습니다.',link('products1'),'제품 둘러보기'));
-  }
-  function saveTextFile(filename,text,type='text/plain;charset=utf-8') {
-    const blob = new Blob([text],{type}); const url=URL.createObjectURL(blob);
-    const a=document.createElement('a'); a.href=url; a.download=filename; a.click(); setTimeout(()=>URL.revokeObjectURL(url),10000);
-  }
-  function exportCart() {
-    const cell = value => { let s=String(value??''); if (/^[=+@-]/.test(s)) s="'"+s; return '"'+s.replaceAll('"','""')+'"'; };
-    const rows=[['요청 구분','품번','제품명','수량'],...cart.map(i=>[i.kind==='sample'?'샘플':'견적',i.product.code,i.product.name,i.quantity])];
-    saveTextFile('selected-products.csv','\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
-  }
-  function renderContact() {
-    $('#main').innerHTML = shell('문의 내용 작성',`<p class="pages-notice">아래 내용은 기기에 텍스트 파일로 저장됩니다. 회사로 발송되거나 서버에 접수되지 않습니다.</p><form id="pages-contact-form" class="form-card"><h2>문의 초안</h2><div class="form-grid">${requestFields()}<p class="full muted">실제 고객 정보 대신 확인용 내용으로 체험해 주세요.</p></div><div class="form-actions"><button type="reset" class="button outline">초기화</button><button class="button">작성 내용을 파일로 저장</button></div></form>`,[['문의 안내']],'',true);
-  }
-  function inquiryCard(item, admin = false) {
-    return `<article class="request-card"><div class="request-top"><h2>${esc(item.id)} · ${item.items.length ? '견적 / 샘플' : '일반 문의'}</h2><span class="badge ${item.status === '완료' ? 'complete' : ''}">${esc(item.status)}</span><span class="muted">${date(item.createdAt)}</span></div>${admin ? `<p><strong>${esc(item.company)}</strong> · ${esc(item.name)} · ${esc(item.email)} · ${esc(item.phone)}</p>` : ''}${item.items.length ? `<ul>${item.items.map(i => `<li>${i.kind === 'sample' ? '샘플' : '견적'} · ${esc(i.code)} · ${i.quantity.toLocaleString()}개</li>`).join('')}</ul>` : ''}${item.message ? `<div class="request-message">${esc(item.message)}</div>` : ''}${item.reply ? `<div class="request-reply"><strong>담당자 답변</strong><br>${esc(item.reply)}</div>` : ''}${admin ? `<form class="status-form" data-id="${esc(item.id)}"><select name="status" aria-label="처리 상태">${['접수', '처리중', '완료'].map(s => `<option ${item.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select><textarea name="reply" placeholder="회원에게 표시할 답변" maxlength="5000" aria-label="담당자 답변">${esc(item.reply)}</textarea><button class="button">저장</button></form>` : ''}</article>`;
-  }
-  async function renderRecords(action, q) { if (!session.member) return renderAccount(q, '기록을 보려면 로그인해 주세요.'); const all = await api('/inquiries'); const rows = all.filter(i => action === 'contact-record' ? !i.items.length : i.items.length); $('#main').innerHTML = shell('회원센터', `${memberNav(action)}${rows.length ? rows.map(i => inquiryCard(i)).join('') : empty('접수 기록이 없습니다.', '', link(action === 'contact-record' ? 'contact' : 'products1'), action === 'contact-record' ? '문의 작성' : '제품 둘러보기')}`); }
-  async function renderAdmin(q) {
-    if (!session.member) return renderAccount(q, '관리자 계정으로 로그인해 주세요.');
-    if (!session.member.isAdmin) { $('#main').innerHTML = shell('관리자', empty('관리자 권한이 필요합니다.', '', link('profile'), '회원센터')); return; }
-    const tab = q.get('tab') || 'inquiries';
-    const toolbar = `<div class="admin-bar"><strong>콘텐츠 및 요청 관리</strong><span>${catalog.products.length}개 품번 · ${catalog.series.length}개 시리즈</span><a class="button small outline" href="downloads/product-catalog.csv" download>제품 CSV 내보내기</a></div><nav class="section-nav"><a class="${tab === 'inquiries' ? 'active' : ''}" href="${link('admin')}">접수 관리</a><a class="${tab === 'products' ? 'active' : ''}" href="${link('admin', { tab: 'products' })}">제품 편집</a><a href="${link('profile')}">회원센터</a></nav>`;
-    let body;
-    if (tab === 'products') {
-      const term = (q.get('keyword') || '').toLowerCase(); const list = catalog.products.filter(p => `${p.code} ${p.name}`.toLowerCase().includes(term)).slice(0, 30);
-      body = `<form id="admin-search" class="panel-search"><input name="keyword" value="${esc(q.get('keyword') || '')}" placeholder="편집할 품번 찾기" aria-label="편집할 품번"><button class="button">검색</button></form><p class="muted">검색 결과에서 최대 30개를 표시합니다.</p>${list.map(p => `<article class="request-card"><a class="text-link" href="${productUrl(p)}">제품 화면 보기 →</a><form class="admin-edit" data-product="${p.id}">${field('code', '품번', p.code)}${field('name', '제품명', p.name)}<button class="button">저장</button><textarea name="description" placeholder="제품 설명" maxlength="5000" aria-label="제품 설명">${esc(p.description)}</textarea></form></article>`).join('')}`;
-    } else { const rows = await api('/admin/inquiries'); body = rows.length ? rows.map(i => inquiryCard(i, true)).join('') : empty('접수된 요청이 없습니다.', '문의 양식이나 견적 / 샘플 요청을 접수하면 이곳에 표시됩니다.', link('contact'), '문의 양식'); }
-    $('#main').innerHTML = shell('관리자', toolbar + body);
-  }
-  function renderNews(action, q) {
-    if (action === 'news-detail') { const n = catalog.news.find(n => n.id === Number(q.get('id'))); $('#main').innerHTML = shell(n?.title || '소식', `<article class="article narrow container">${n?.image ? photo(n.image, n.title, 'class="article-hero"') : ''}<p>${esc(n?.summary || '제품과 규격에 대한 자세한 정보는 제품정보에서 확인하세요.')}</p><a class="button" href="${link('news')}">목록으로</a></article>`); return; }
-    if (action === 'news-products') { $('#main').innerHTML = shell('신제품', `<div class="series-grid">${catalog.series.filter(s => [790, 792, 765, 16].includes(s.id)).concat(catalog.series.slice(0, 8)).filter((s, i, a) => a.findIndex(x => x.id === s.id) === i).map(seriesCard).join('')}</div>`); return; }
-    $('#main').innerHTML = shell('최신소식', `<nav class="section-nav"><a class="${!q.get('cid') ? 'active' : ''}" href="${link('news')}">전체</a><a class="${q.get('cid') === '2' ? 'active' : ''}" href="${link('news', { cid: 2 })}">제품 소식</a><a class="${q.get('cid') === '1' ? 'active' : ''}" href="${link('news', { cid: 1 })}">뉴스 센터</a></nav><div class="news-grid">${catalog.news.map(n => `<a class="news-card" href="${link('news-detail', { id: n.id })}">${photo(n.image, n.title)}<h2>${esc(n.title)}</h2><p>${esc(n.summary)}</p></a>`).join('')}</div>`);
-  }
-  function renderContent(action) {
-    if (action === 'technical-date' || action === 'technology') { $('#main').innerHTML = shell(action === 'technical-date' ? '자료 다운로드' : '기술정보', `<div class="article"><p>제품별 규격은 시리즈 규격표와 개별 제품 상세에서 확인할 수 있습니다.</p><a class="download-row" href="downloads/product-catalog.csv" download><strong>제품 목록 · CSV</strong>${icon('download')}</a>${catalog.categories.map(c => `<a class="download-row" href="${link('products2', { fid: c.id })}"><span>${esc(c.name)} · 제품 규격</span>${icon('arrow')}</a>`).join('')}</div>`, [['기술정보']], '', true); return; }
-    const info = {
-      brand: ['브랜드 이념', '전기와 배선의 모든 것', '배선 정리와 케이블 보호를 위한 다양한 제품을 한곳에서 확인하세요.'],
-      about: ['회사 소개', '케이블 관리 전문가 모든 전기', '케이블 타이, 덕트, 마커, 클램프와 다양한 배선 자재를 소개합니다.'],
-      history: ['회사 연혁', '케이블 관리의 발전', '다양한 산업과 함께하는 제품 시리즈를 살펴보세요.'],
-      global: ['글로벌 네트워크', '세계로 연결되는 솔루션', '제품 및 거래 관련 사항은 문의 양식을 통해 접수할 수 있습니다.'],
-      location: ['사업장', '제품과 서비스를 연결합니다', '제품 상담과 견적, 샘플에 대한 문의를 남겨주세요.'],
-      'traffic-control': ['오시는 길', '방문 및 상담 안내', '방문 관련 사항은 문의 양식으로 먼저 확인해 주세요.'],
-      'privacy-policy': ['개인정보 처리 안내', '로컬 실행 데이터 안내', '이 사이트는 둘러보기용 정적 페이지입니다. 선택 품목은 이 브라우저에 저장되고, 문의 초안은 기기에 파일로 다운로드됩니다. 회원가입·서버 저장·이메일 발송을 제공하지 않습니다. GitHub Pages의 호스팅 접근 로그는 GitHub 정책에 따릅니다.'],
-      'site-term': ['이용 안내', 'Reference Edition', '공개 화면의 디자인을 참고하여 새로 구현한 로컬 실행 프로젝트입니다. 제공되는 제품 데이터는 조사된 일부 규격이며 공식 거래나 주문 접수 서비스가 아닙니다.']
-    }[action];
-    if (!info) { $('#main').innerHTML = shell('페이지를 찾을 수 없습니다.', empty('요청한 페이지가 없습니다.')); return; }
-    const [title, heading, text] = info;
-    $('#main').innerHTML = shell(title, `<article class="article narrow container"><h2>${heading}</h2><p>${esc(text)}</p>${['privacy-policy', 'site-term'].includes(action) ? '' : `<div class="feature-block">${photo(catalog.categories[2]?.image, '모든 전기 제품')}<div><h2>다양한 제품과 규격</h2><p>필요한 제품을 탐색하고 규격을 비교한 뒤 견적과 샘플을 요청하세요.</p><a class="pill" href="${link('products1')}">제품정보 ${icon('arrow')}</a></div></div><div class="action-group"><a class="button" href="${link('contact')}">문의 양식</a><a class="button outline" href="${link('products1')}">전체 제품</a></div>`}</article>`);
-  }
-  let renderId = 0;
-  async function render() {
-    clearInterval(heroTimer); closePanel(); const id = ++renderId; const q = new URLSearchParams(location.search); const action = q.get('action') || 'home';
-    try {
-      switch (action) {
-        case 'home': renderHome(); break;
-        case 'products1': renderFamilies(); break;
-        case 'products2': case 'products3': renderCategory(q); break;
-        case 'products3-1': renderSeries(q); break;
-        case 'products4': renderProduct(q); break;
-        case 'search': renderSearch(q); break;
-        case 'registered': renderStaticNotice('회원센터'); break;
-        case 'profile': renderStaticNotice('회원센터'); break;
-        case 'inquiry-list': await renderCart(); break;
-        case 'inquiry-record': case 'contact-record': renderStaticNotice('접수 기록 안내'); break;
-        case 'admin': renderStaticNotice('운영 안내'); break;
-        case 'news': case 'news-detail': case 'news-products': renderNews(action, q); break;
-        default: renderContent(action);
-      }
-      if (id === renderId) $('#main').focus({ preventScroll: true });
-    } catch (error) { if (id === renderId) $('#main').innerHTML = shell('처리 안내', empty(error.message, '잠시 후 새로고침해 주세요.', link('products1'))); }
-  }
-  function navigate(url, replace = false) { if (replace) history.replaceState({}, '', url); else history.pushState({}, '', url); window.scrollTo({ top: 0, behavior: 'instant' }); render(); }
-  function formObject(form) { return Object.fromEntries(new FormData(form)); }
-  async function busy(form, work) { const button = $('button[type="submit"],button:not([type])', form); if (button?.disabled) return; if (button) button.disabled = true; try { await work(); } catch (error) { toast(error.message, true); } finally { if (button) button.disabled = false; } }
-  document.addEventListener('click', async event => {
-    const target = event.target.closest('button,a'); if (!target) return;
-    if (target.hasAttribute('data-panel')) { togglePanel(target.dataset.panel); return; }
-    if (target.hasAttribute('data-close-panel')) { closePanel(); return; }
-    if (target.hasAttribute('data-export-cart')) { exportCart(); return; }
-    if (target.hasAttribute('data-top')) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-    if (target.hasAttribute('data-hero-step')) { clearInterval(heroTimer); moveHero(Number(target.dataset.heroStep)); return; }
-    if (target.hasAttribute('data-hero-index')) { clearInterval(heroTimer); moveHero(0, Number(target.dataset.heroIndex)); return; }
-    if (target.hasAttribute('data-filter-toggle')) { const el = $('#category-filter'); el.hidden = !el.hidden; target.textContent = el.hidden ? '검색 펼치기 +' : '검색 접기 −'; target.setAttribute('aria-expanded', String(!el.hidden)); return; }
-    if (target.hasAttribute('data-photo')) { $('#main-product-image').src = target.dataset.photo; $$('.thumbs button').forEach(b => b.classList.toggle('active', b === target)); return; }
-    if (target.hasAttribute('data-zoom')) { $('#zoom-image').src = $('#main-product-image').src; $('#image-dialog').showModal(); return; }
-    if (target.hasAttribute('data-close-image')) { $('#image-dialog').close(); return; }
-    if (target.hasAttribute('data-print')) { window.print(); return; }
-    if (target.hasAttribute('data-copy-link')) { try { await navigator.clipboard.writeText(location.href); toast('제품 링크를 복사했습니다.'); } catch { toast('주소창의 링크를 복사해 주세요.'); } return; }
-    if (target.hasAttribute('data-download')) { const value = $('#catalog-download').value; if (value) location.href = value; else toast('카탈로그를 선택해 주세요.'); return; }
-    if (target.hasAttribute('data-logout')) { try { await api('/account/logout', {}); await refreshSession(); header(); navigate(link('registered')); toast('로그아웃했습니다.'); } catch (e) { toast(e.message, true); } return; }
-    if (target.hasAttribute('data-add')) { if (cart.some(i => i.productId === Number(target.dataset.add) && i.kind === target.dataset.kind)) { toast('이미 추가된 제품입니다. 목록에서 수량을 변경할 수 있습니다.'); return; } target.disabled = true; try { await api('/cart', { productId: Number(target.dataset.add), kind: target.dataset.kind, quantity: 1 }); await refreshCart(); toast(`${target.dataset.kind === 'sample' ? '샘플' : '견적'} 목록에 추가했습니다.`); } catch (e) { toast(e.message, true); } finally { target.disabled = false; } return; }
-    if (target.hasAttribute('data-remove')) { target.disabled = true; try { await api('/cart/remove', { productId: Number(target.dataset.remove), kind: target.dataset.kind, quantity: 1 }); await renderCart(); } catch (e) { target.disabled = false; toast(e.message, true); } return; }
-    if (target.tagName === 'A' && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && event.button === 0) {
-      const url = new URL(target.href, location.href);
-      if (target.hasAttribute('download') || target.target === '_blank' || url.origin !== location.origin || url.pathname.startsWith(BASE_PATH + 'downloads/')) return;
-      if (url.hash && url.pathname === location.pathname && url.search === location.search) return;
-      if (url.pathname === BASE_PATH + 'index.html' || url.pathname === BASE_PATH) { event.preventDefault(); navigate(url.pathname + url.search + url.hash); }
-    }
+  document.addEventListener('input',e=>{ if(e.target.matches('#quote-form input,#quote-form textarea'))e.target.setCustomValidity(''); });
+  document.addEventListener('submit',e=>{
+    if(e.target.id!=='quote-form')return;e.preventDefault();const form=e.target;if(!validQuote(form))return;
+    const text=quoteText(form); const service=services.find(s=>s.id===new FormData(form).get('service'))?.name||'기타 전기 상담';
+    const url=`mailto:${company.email}?subject=${encodeURIComponent('[견적 문의] '+service)}&body=${encodeURIComponent(text)}`;
+    $('#quote-preview').value=text;$('#copy-fallback').hidden=false;
+    $('#form-status').textContent='메일 앱에서 내용을 확인하고 직접 발송해 주세요. 앱이 열리지 않으면 문의 내용을 복사해 위 이메일 주소로 보내주세요.';
+    location.href=url;
   });
-  document.addEventListener('input', event => { if (event.target.id === 'spec-search') { const term = event.target.value.trim().toLowerCase(); $$('[data-spec-row]').forEach(tr => { tr.hidden = !tr.dataset.specRow.includes(term); }); } });
-  document.addEventListener('change', async event => {
-    const el = event.target; if (!el.hasAttribute('data-quantity')) return;
-    const value = Number(el.value); if (!Number.isInteger(value) || value < 1 || value > 999999) { toast('수량은 1~999,999 사이의 정수로 입력해 주세요.', true); el.value = cart.find(i => i.productId === Number(el.dataset.quantity) && i.kind === el.dataset.kind)?.quantity || 1; return; }
-    el.disabled = true; try { await api('/cart', { productId: Number(el.dataset.quantity), kind: el.dataset.kind, quantity: value }); await refreshCart(); toast('수량을 변경했습니다.'); } catch (e) { toast(e.message, true); } finally { el.disabled = false; }
+  document.addEventListener('click',async e=>{
+    const target=e.target.closest('button,a');if(!target)return;
+    if(target.matches('.skip-link')) {e.preventDefault();$('#main').focus();$('#main').scrollIntoView({block:'start'});return;}
+    if(target.matches('.menu-toggle')) {const expanded=target.getAttribute('aria-expanded')==='true';target.setAttribute('aria-expanded',String(!expanded));target.setAttribute('aria-label',expanded?'메뉴 열기':'메뉴 닫기');$('#mobile-menu').hidden=expanded;}
+    if(target.hasAttribute('data-case'))showCase(target.dataset.case);
+    if(target.hasAttribute('data-close-dialog'))target.closest('dialog').close();
+    if(target.hasAttribute('data-privacy'))$('#privacy-dialog').showModal();
+    if(target.hasAttribute('data-filter')) {activeFilter=target.dataset.filter;document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===activeFilter)));const filtered=cases.filter(c=>activeFilter==='전체'||c.category===activeFilter);$('#case-grid').innerHTML=filtered.map(caseCard).join('');$('#case-count').textContent=`총 ${filtered.length}개의 예시`;}
+    if(target.hasAttribute('data-copy-quote')) {const form=$('#quote-form');if(!validQuote(form))return;const text=quoteText(form);try{await navigator.clipboard.writeText(text);$('#form-status').textContent='문의 내용을 복사했습니다. 이메일이나 사용하시는 메신저에 붙여넣어 전달해 주세요. 아직 발송되지는 않았습니다.';toast('문의 내용을 복사했습니다.');}catch{$('#quote-preview').value=text;$('#copy-fallback').hidden=false;$('#quote-preview').focus();$('#quote-preview').select();$('#form-status').textContent='자동 복사가 제한되어 있습니다. 아래 내용을 선택해 직접 복사해 주세요.';}}
   });
-  document.addEventListener('submit', async event => {
-    const form = event.target; event.preventDefault(); const data = formObject(form);
-    if (form.id === 'pages-contact-form') { saveTextFile('contact-draft.txt', ['문의 초안 — 발송되지 않음',...Object.entries(data).map(([k,v])=>k+': '+v)].join('\n')); toast('문의 초안을 기기에 저장했습니다. 실제 발송은 하지 않았습니다.'); return; }
-    if (form.classList.contains('search-form')) { navigate(link('search', { searchkey: String(data.searchkey || '').trim() })); return; }
-    if (form.id === 'category-filter') { navigate(link(data.sid ? 'products3' : 'products2', { fid: data.fid, ...(data.sid ? { sid: data.sid } : {}), ...(data.keyword ? { keyword: data.keyword } : {}) })); return; }
-    if (form.id === 'admin-search') { navigate(link('admin', { tab: 'products', keyword: data.keyword })); return; }
-    await busy(form, async () => {
-      if (form.id === 'login-form' || form.id === 'register-form') {
-        await api(form.id === 'login-form' ? '/account/login' : '/account/register', { ...data, remember: data.remember === 'on' });
-        await refreshSession(); header(); toast('로그인했습니다.'); const q = new URLSearchParams(location.search); navigate(link(q.get('hurtype') === 'inquiry-list' ? 'inquiry-list' : 'profile'));
-      } else if (form.id === 'profile-form') { await api('/account/profile', data); await refreshSession(); header(); toast('회원정보를 저장했습니다.'); }
-      else if (form.id === 'request-form') { const result = await api('/inquiries', data); await refreshCart(); navigate(link('inquiry-record')); toast(`요청이 접수되었습니다. ${result.id}`); }
-      else if (form.id === 'contact-form') { data.message = `[${data.type}] [${data.industry}]\n${data.message}`; const result = await api('/contact', data); form.reset(); toast(`문의가 접수되었습니다. ${result.id}`); }
-      else if (form.classList.contains('status-form')) { await api(`/admin/inquiries/${encodeURIComponent(form.dataset.id)}`, data); await renderAdmin(new URLSearchParams(location.search)); toast('처리 상태와 답변을 저장했습니다.'); }
-      else if (form.classList.contains('admin-edit')) { await api(`/admin/products/${Number(form.dataset.product)}`, data); catalog = await api('/catalog'); toast('제품 정보를 저장했습니다.'); }
-    });
-  });
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') closePanel(); });
-  window.addEventListener('popstate', render);
-  window.addEventListener('pagehide', () => clearInterval(heroTimer));
-  async function start() {
-    try { [catalog] = await Promise.all([api('/catalog'), refreshSession()]); await refreshCart(); header(); footer(); await render(); }
-    catch (error) { $('#main').innerHTML = `<section class="section"><div class="container"><h1>실행 정보를 불러올 수 없습니다.</h1><p>${esc(error.message)}</p><p>네트워크 연결을 확인하고 화면을 새로고침해 주세요.</p><button class="button" type="button" id="retry">다시 시도</button></div></section>`; $('#retry').addEventListener('click', () => location.reload()); }
-  }
-  start();
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#mobile-menu')&&!$('#mobile-menu').hidden){$('#mobile-menu').hidden=true;$('.menu-toggle').setAttribute('aria-expanded','false');$('.menu-toggle').setAttribute('aria-label','메뉴 열기');}});
+  for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}});
+  window.addEventListener('hashchange',render);render();
 })();

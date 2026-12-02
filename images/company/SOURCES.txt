@@ -1,0 +1,12 @@
+Illustrative images only; these are not actual company construction records.
+
+lighting-interior: Clay Banks
+https://unsplash.com/photos/i6SOaGYmNOA
+pendant-light: Lee Milo
+https://unsplash.com/photos/uIjVZb9TEDQ
+electrical-panel: Aleksandr Lyaptsev
+https://unsplash.com/photos/q0Jo_J5YxHY
+
+License: https://unsplash.com/license
+
+fan-room.svg: original project illustration of a room and ceiling fan. Not an actual installation photograph.

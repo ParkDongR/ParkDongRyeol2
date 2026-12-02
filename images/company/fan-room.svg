@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 760" role="img" aria-label="실링팬 설치 구성 예시 일러스트">
+<rect width="1000" height="760" fill="#e9edf5"/><path d="M0 530h1000v230H0Z" fill="#d6dfec"/><path d="M60 90h300v350H60Z" fill="#c0cfdf"/><path d="M75 105h270v320H75Z" fill="#f5f8ff"/><path d="M210 105v320M75 265h270" stroke="#b2c3d8" stroke-width="12"/>
+<rect x="570" y="390" width="330" height="160" rx="22" fill="#9aaac1"/><rect x="540" y="460" width="390" height="100" rx="15" fill="#8398b5"/><path d="M565 560v42m340-42v42" stroke="#566b8c" stroke-width="15"/><rect x="760" y="414" width="96" height="70" rx="10" fill="#ccd5e4"/>
+<path d="M500 46v135" stroke="#253b75" stroke-width="12"/><ellipse cx="500" cy="49" rx="42" ry="9" fill="#2236b0"/>
+<g fill="#2236b0"><path d="M497 174c-33-16-92-46-195-45-40 0-43 40-6 49 86 23 147 23 201 17Z"/><path d="M507 172c27-25 72-45 153-43 55 2 82 37 35 52-60 20-134 18-188 14Z"/><path d="M495 192c-21 21-57 55-96 101-21 26-8 47 24 32 70-32 91-82 95-121Z"/></g><ellipse cx="502" cy="187" rx="34" ry="21" fill="#15235d"/><path d="M488 203h27" stroke="#8095e9" stroke-width="4"/>
+<rect x="56" y="625" width="295" height="69" rx="6" fill="#fff"/><text x="77" y="654" fill="#2236b0" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="2">CEILING FAN</text><text x="77" y="680" fill="#59667e" font-family="Malgun Gothic,sans-serif" font-size="17">실링팬 설치 구성 예시</text>
+</svg>

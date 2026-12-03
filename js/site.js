@@ -68,7 +68,8 @@
       // Reveal only what starts below the fold, so the first screen never animates in.
       const items=[...document.querySelectorAll('#main .section-head, #main .service-list>li, #main .projects-grid>*, #main .process-list>li, #main .story-grid>*, #main .contact-band .container>*')];
       const below=items.filter(el=>el.getBoundingClientRect().top>innerHeight);
-      revealer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){e.target.classList.add('is-visible');revealer.unobserve(e.target);}},{rootMargin:'0px 0px -8% 0px'});
+      // Hide again only once an item drops back below the viewport, so it replays on the next scroll down without flickering above.
+      revealer=new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting)e.target.classList.add('is-visible');else if(e.boundingClientRect.top>0)e.target.classList.remove('is-visible');}},{rootMargin:'0px 0px -8% 0px'});
       for(const el of below){el.classList.add('reveal');el.style.transitionDelay=`${[...el.parentNode.children].indexOf(el)%4*70}ms`;revealer.observe(el);}
     }
     const host=$('#hero-figure');

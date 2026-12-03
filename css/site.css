@@ -67,3 +67,8 @@ h1,h2,h3{text-wrap:balance}
 /* Hero photo across both columns: pexels.com/photo/257736 (Pexels license, no attribution required), washed out so the text stays readable. */
 .home-hero{background:linear-gradient(90deg,#fffffff2 0%,#ffffffe6 50%,#ffffffd6 100%),url(../images/hero-electrician.jpg) center/cover no-repeat}
 .hero-visual{background:none}
+/* Page banners: Pexels photos 5853952, 4792501, 37184393 (Pexels license), washed out like the home hero. */
+.page-heading{background:linear-gradient(90deg,#f4f6fcf5 0%,#f4f6fce6 50%,#f4f6fcb8 100%),var(--banner) center/cover no-repeat}
+.banner-company{--banner:url(../images/banner-company.jpg)}
+.banner-quote{--banner:url(../images/banner-quote.jpg)}
+.banner-projects{--banner:url(../images/banner-projects.jpg)}

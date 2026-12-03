@@ -64,3 +64,5 @@ h1,h2,h3{text-wrap:balance}
 .mobile-menu a:hover{background:var(--pale);color:var(--blue)}
 }
 @media(max-width:780px){.header-call{padding:8px;margin-right:0}}
+/* Hero copy photo: pexels.com/photo/257736 (Pexels license, no attribution required), washed out so the text stays readable. */
+.hero-copy{background:linear-gradient(90deg,#fffffff2 0%,#ffffffe8 55%,#ffffffcc 100%),url(../images/hero-electrician.jpg) center/cover no-repeat}
